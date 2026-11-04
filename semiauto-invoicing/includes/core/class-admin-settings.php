@@ -259,6 +259,23 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
         }
 
         /**
+         * Thermal paper width in mm: the stored choice when it is one of the roll widths the setting offers, else the
+         * default 57 mm (a missing, empty or unknown value would give the receipt a page without width).
+         *
+         * @return int Paper width in mm.
+         */
+        public static function get_paper_width() {
+            $width = (string) self::get( 'ogpsr_paper_width', '57' );
+            return ( in_array( $width, array(
+                '44',
+                '57',
+                '58',
+                '76',
+                '80'
+            ), true ) ? (int) $width : 57 );
+        }
+
+        /**
          * Safe helper to set an option value.
          *
          * @param string $key   Option key name.

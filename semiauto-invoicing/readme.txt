@@ -1,9 +1,9 @@
 === SemiAuto Invoicing ===
-Contributors: salmansh169
+Contributors: ouraglobal, salmansh169
 Tags: woocommerce, thermal receipt, packaging, pdf invoice, e-invoicing
 Requires at least: 6.0
 Tested up to: 7.1
-Stable tag: 8.5.3
+Stable tag: 8.6.0
 Requires PHP: 8.0
 WC requires at least: 10.0.0
 WC tested up to: 11.2.1
@@ -35,26 +35,33 @@ This plugin uses the [Freemius SDK](https://freemius.com) for license management
 
 == Source Code & Build Process ==
 
-* Public Source Repository: https://github.com/ouraglobal/semiauto-invoicing/
+* Public Source Repository: [SemiAuto Invoicing - GitHub](https://github.com/ouraglobal/semiauto-invoicing/)
 * Build Process: All JavaScript and CSS source files in the `assets/` directory are unminified, human-readable Vanilla JavaScript and CSS written directly for native browser execution. No compilation or transpilation build step is required.
 
 
-**Premium Global E-Invoicing (Paid):**
+**Premium Billing Ledger & Global E-Invoicing (Paid):**
 
-*   **International E-Invoicing Standard Engine**: UBL 2.1 and UN/CEFACT CII XML generation for 9 profiles aligned with their official rules (Peppol BIS Billing 3.0 with the 3.0.21 code lists and Norwegian EHF rules, PINT EU, Singapore PINT SG, Malaysia PINT MY, UAE PINT AE, Australia / New Zealand PINT A-NZ, Japan PINT JP, German XRechnung 3.0.2, and Factur-X / ZUGFeRD 2.5 with Chorus Pro).
-*   **PDF/A-3 Hybrid Invoicing**: Embeds validated Factur-X XML directly into PDF/A-3 compliant archives passing veraPDF conformance checks.
-*   **Cross-Border Dynamic Routing**: Automated 81-transition cross-border tax rate matrix with Saxon-C Schematron verification.
-*   **Peppol Access Point Gateways**: Automated outbound transmission and status sync via StoreCove API and A-Cube Peppol API, one gateway per document with an optional fallback.
-*   **StoreCove Delivery Networks**: Optional national networks next to Peppol, switched on per network: Italy SDI, Spain FACe and FACeB2B, Poland KSeF, India IRP (GST e-invoice) and e-mail delivery for business buyers without a Peppol ID.
-*   **Adaptive Checkout**: Country-specific buyer fields (classic and block checkout) shown only for the countries and networks that use them, with national format and check-digit validation.
-*   **High-Precision Math Engine**: 6-decimal tax reconciliation and dual-currency conversion accounting tables.
-*   **Sequential Numbering & Roster**: Custom sequence generator for invoices/credit notes and POS staff roster integration.
+*   **Complete Billing Document Suite**: Generates Credit Notes (`381` per refund, cancellation, or post-issue price reduction), Corrected Invoices (`384`), Replacement Invoices (`380` credit-and-rebill on linked orders), Debit Notes (`383` / `380`), Advance / Deposit Invoices (`386` / `380`) with automatic final-invoice deduction, consolidated B2B Periodic Summary Invoices, separate Services Documents, POS Kitchen Copies, and Alternate Profile companion PDFs/XMLs.
+*   **Order Metabox Document Control & Immutable Ledger**: Replaces the static invoice row with an interactive Document Tree tracking `Draft`, `Issued`, `Superseded`, and `Cancelled` states. Issued documents lock their financial snapshot against silent edits or order deletion, with a store-wide Billing Documents ledger and CSV export.
+*   **Guided Post-Issue Actions, Partial Payments & Delivery Holds**: Trigger corrections, line-level price reductions, debit notes, advance invoices, or refund restorations (and debit-note reversals) directly from the order screen. Record partial payments (amount, date, reference) without mutating WooCommerce order status, and enter inline delivery dates or invoicing periods when an e-invoice waits on mandatory supply data.
+*   **International E-Invoicing Standard Engine**: UBL 2.1 and UN/CEFACT CII XML generation for 13 profiles aligned with their official rules (Peppol BIS Billing 3.0 with the 3.0.21 code lists and Norwegian EHF rules, PINT EU, Singapore PINT SG, Malaysia PINT MY, UAE PINT AE, Australia / New Zealand PINT A-NZ, Japan PINT JP, Oman PINT OM 1.0.1, German XRechnung 3.0.2, Factur-X / ZUGFeRD 2.5 with Chorus Pro, Italian FatturaPA 1.2.3, Spanish Facturae 3.2.2 with VERI*FACTU, and Polish KSeF FA(3)).
+*   **PDF/A-3 Hybrid Invoicing**: Embeds validated Factur-X XML and sRGB ICC color profiles directly into PDF/A-3 archives passing veraPDF conformance checks.
+*   **Cross-Border Dynamic Routing & Diagnostics**: Automated 81-transition cross-border routing matrix, pre-flight compliance checks, and an Engine Issues log that halts invalid XML output with actionable fix prompts.
+*   **Peppol Access Point Gateways**: Automated outbound transmission, SMP participant lookup, and signed webhook status sync via StoreCove API and A-Cube Peppol API (UBL XML or JSON), one gateway per document with an optional fallback.
+*   **StoreCove Delivery Networks**: Optional national networks next to Peppol, switched on per network: Italy SDI, Spain FACe and FACeB2B, Poland KSeF, India IRP (GST e-invoice), and e-mail delivery for business buyers without a Peppol ID.
+*   **Adaptive B2B/B2G Checkout & Product Tax Meta**: Country-specific buyer fields (Classic and Block checkout) shown only for the countries and networks that use them (VAT/TRN, Peppol ID, SDI, DIR3, Leitweg-ID, Chorus Pro, GSTIN, TIN/BRN, Norwegian Brønnøysund lookup) with check-digit validation, plus product-level UNCL5305 tax categories and commodity codes.
+*   **High-Precision Math & Official Central Bank FX**: 6-decimal EN 16931 / PINT tax reconciliation and dual-currency tax conversion using official rates from the ECB, Norges Bank, Bank Negara Malaysia, and the Central Bank of the UAE.
+*   **Sequential Numbering, POS & Operations**: Mutex-locked sequential numbering per document series, POS cashier roster, taxable fixed/percentage checkout fees, Code-128 barcodes, payment QR codes, bulk ZIP downloads, and statutory retention protection.
 
-Upgrade to Premium: https://ouraglobal.ae/semiauto-invoicing/#pricing
+Upgrade to SemiAuto Invoicing Premium: [Website](https://ouraglobal.ae/semiauto-invoicing/) | [Pricing](https://ouraglobal.ae/semiauto-invoicing/#pricing) | [Terms of Purchase](https://ouraglobal.ae/semiauto-invoicing/terms-of-purchase/) | [Privacy Policy](https://ouraglobal.ae/privacy-policy/)
+
+== Step by Step Guides ==
+
+For complete step by step guides visit: [Guides Hub](https://ouraglobal.ae/semiauto-invoicing/guides-hub)
 
 == External services ==
 
-This plugin connects to the Freemius API (https://api.freemius.com), provided by Freemius, Inc., for license management and optional account services. Data is only sent after an administrator opts in on the Freemius opt-in screen or account page; skipping the opt-in sends no data. When opted in, the administrator's name and email, site URL and language, WordPress and PHP versions, and plugin version are shared (plus the list of active plugins and themes only if separately permitted). Customer and order data is never sent. Terms: https://freemius.com/terms/ - Privacy Policy: https://freemius.com/privacy/
+This plugin connects to the [Freemius API](https://api.freemius.com), provided by Freemius, Inc., for license management and optional account services. Data is only sent after an administrator opts in on the Freemius opt-in screen or account page; skipping the opt-in sends no data. When opted in, the administrator's name and email, site URL and language, WordPress and PHP versions, and plugin version are shared (plus the list of active plugins and themes only if separately permitted). Customer and order data is never sent. [Terms](https://freemius.com/terms/) | [Privacy Policy](https://freemius.com/privacy/)
 
 
 == Installation ==
@@ -84,6 +91,11 @@ Yes, developers can customize the storage directory using the `ogpsr_document_st
 = Can customers download their invoices from My Account? =
 Yes, authenticated customers can download their PDF invoices directly from the WooCommerce My Account orders screen.
 
+= What global e-invoicing formats and gateways are supported in Pro? =
+Our premium engine supports server-side PEPPOL BIS Billing 3.0, PINT EU (V1.1.1), Singapore PINT (SG V1.4.1), Malaysia PINT (MY V1.3.1), UAE PINT (PINT-AE), Australia/New Zealand PINT (AUNZ-PINT V1.1.3), Japan PINT (PINT-JP), Oman PINT (PINT OM V1.0.1), Factur-X 1.09.2 / ZUGFeRD 2.5.2 (PDF/A-3), German XRechnung (3.0.2), Italian FatturaPA (1.2.3, SdI), Spanish Facturae (3.2.2, VERI*FACTU) and Polish KSeF FA(3) XML generation.
+
+Additionally, Pro features native Peppol Access Point transmission via StoreCove API v2 and A-Cube Peppol API across international jurisdictions. It operates on a transparent Bring Your Own Key (BYOK) model—merchants connect directly using their own gateway credentials without recurring gateway markups or middleware lock-in.
+
 
 = Is this plugin compatible with High-Performance Order Storage (HPOS)? =
 Yes, SemiAuto Invoicing is declared and tested for WooCommerce High-Performance Order Storage (HPOS / Custom Order Tables).
@@ -103,8 +115,8 @@ SemiAuto Invoicing supports PNG, WebP, and JPEG images. For optimal print clarit
 
 == Upgrade Notice ==
 
-= 8.5.3 =
-Terms & Conditions keep their line breaks, tax rows show their rate, and address lines no longer show a stray comma.
+= 8.6.0 =
+Settings sections are shown as clean white cards, also on phones, and the Premium feature overview on each tab is easier to read.
 
 == Screenshots ==
 
@@ -115,14 +127,11 @@ Terms & Conditions keep their line breaks, tax rows show their rate, and address
 
 == Changelog ==
 
-= 8.5.3 =
-* Custom Terms & Conditions (thermal and A4): every new line typed with Enter now starts a new line on the document and in the live preview. The field is plain text only: HTML, scripts and code are removed when it is saved and when it is printed, and shortcodes print as typed text.
-* Tax rows on receipts and invoices show the rate charged on the order, e.g. "VAT (5%)"; the rows, their order and the amounts stay exactly as on the WooCommerce order and e-mails. Rates edited or deleted later do not change existing documents.
-* Address lines no longer show a comma before the country when city, state and postcode are empty, nor a space before the comma; the shipping country and state print by name instead of their codes.
-* PDFs keep the space before WooCommerce's "(includes … tax)" note when prices are shown including tax.
-* Admin: button icons line up with the button text again on WordPress 7 (its button styles pushed smaller icons below the text).
+= 8.6.0 =
+* Admin: every settings section is one white card, also on phones (no sideways scrolling).
+* Admin: the Premium feature overview on each settings tab is rewritten in plain language and lists the 8.6.0 features (new countries and tax-office connections, conditional fees, multi-currency totals).
 
-[See changelog.txt for full release history prior to v8.5.3]
+[See changelog.txt for full release history prior to v8.6.0]
 
 == Third-Party Libraries & Copyright ==
 

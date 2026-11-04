@@ -4,7 +4,7 @@
  * Plugin Name:       SemiAuto Invoicing
  * Plugin URI:        https://ouraglobal.ae/semiauto-invoicing/
  * Description:       Local PDFs & Global E-Invoicing compliance assistant. Thermal receipts (44–80mm), PDF invoices, and packaging slips for WooCommerce.
- * Version:           8.5.3
+ * Version:           8.6.0
  * Author:            ouraglobal
  * Contributors:      salmansh169
  * Author URI:        https://ouraglobal.ae/
@@ -92,7 +92,7 @@ if ( function_exists( 'ogpsr_fs' ) ) {
     } );
     // Define core constants
     if ( !defined( 'OG_PSR_VERSION' ) ) {
-        define( 'OG_PSR_VERSION', '8.5.3' );
+        define( 'OG_PSR_VERSION', '8.6.0' );
     }
     if ( !defined( 'OG_PSR_PATH' ) ) {
         define( 'OG_PSR_PATH', plugin_dir_path( __FILE__ ) );
@@ -139,7 +139,7 @@ if ( function_exists( 'ogpsr_fs' ) ) {
         require_once OG_PSR_PATH . 'includes/core/class-status-diagnostics.php';
         require_once OG_PSR_PATH . 'includes/core/class-account-hub.php';
         require_once OG_PSR_PATH . 'includes/core/class-document-trigger-manager.php';
-        require_once OG_PSR_PATH . 'includes/handlers/class-order-metabox.php';
+        require_once OG_PSR_PATH . 'includes/handlers/order-metabox/class-order-metabox.php';
         require_once OG_PSR_PATH . 'includes/handlers/class-download-handler.php';
         require_once OG_PSR_PATH . 'includes/handlers/class-admin-notices.php';
         require_once OG_PSR_PATH . 'includes/handlers/class-email-handler.php';

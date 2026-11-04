@@ -147,15 +147,9 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
          * @param array $args
          */
         public static function render_compliance_disclaimer_field( $args = array() ) {
-            ?>
-			<tr valign="top">
-				<td colspan="2" class="ogpsr-padding-0">
-					<?php 
+            // The field follows a section end (outside any form table), so the card is printed as is: a table row
+            // there would be invalid markup.
             self::render_compliance_disclaimer_card();
-            ?>
-				</td>
-			</tr>
-			<?php 
         }
 
         /**
@@ -354,77 +348,84 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
             $showcases = array(
                 'xml'      => array(
                     'icon'     => 'dashicons-shield',
-                    'title'    => __( 'Global E-Invoicing & Peppol Compliance Assistant', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Compliance assistant designed to help store owners generate standards-aligned XML billing for EU, Germany, France, Japan, Singapore, Malaysia, Australia, New Zealand & UAE.', 'semiauto-invoicing' ),
+                    'title'    => __( 'E-Invoices for Every Country You Sell To', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'Many countries now ask businesses to send invoices as structured e-invoice files instead of plain PDFs. Premium creates them for you from your WooCommerce orders, for the EU, Germany, France, Italy, Spain, Poland, Japan, Singapore, Malaysia, Australia, New Zealand, the UAE and Oman.', 'semiauto-invoicing' ),
                     'features' => array(
-                        __( 'Assists with Peppol BIS Billing 3.0 & EU PINT electronic invoice standards', 'semiauto-invoicing' ),
-                        __( 'Dynamic E-Invoicing Profile Routing: Automatically determines recipient jurisdiction and switches XML format between BIS 3.0, PINT, Factur-X & XRechnung', 'semiauto-invoicing' ),
-                        __( 'Assists with Hybrid PDF/A-3 (Factur-X 1.09.2 & ZUGFeRD 2.5.2) embedded XML generation across all 5 profiles (MINIMUM to EXTENDED)', 'semiauto-invoicing' ),
-                        __( 'Assists with French Chorus Pro B2G (EDI Rules S2.19 & G3.01) & German XRechnung 3.0.2 format specifications', 'semiauto-invoicing' ),
-                        __( 'Assists with Malaysia PINT MY (LHDNM MyInvois v1.3.1), UAE PINT AE FTA guidelines & AUNZ / Japan / Singapore PINT UBL specifications', 'semiauto-invoicing' ),
-                        __( 'Pre-Flight Validation Assistant: Validates Peppol Endpoint IDs across 64 canonical EAS schemes with checksum algorithms (ABN, NZBN, JCT, TRN) and plain-language guidance', 'semiauto-invoicing' ),
-                        __( 'Compliance assistant mappings: Tax Class, UNCL 4461 Payment & UN/ECE Unit of Measure', 'semiauto-invoicing' )
+                        __( 'One click, the right format: Peppol BIS Billing 3.0, PINT EU and the country PINT formats are built straight from your order data.', 'semiauto-invoicing' ),
+                        __( 'Picks the format for you: the plugin looks at where you and your customer are and chooses the matching e-invoice format, so you never have to guess.', 'semiauto-invoicing' ),
+                        __( 'National tax systems covered: Italian FatturaPA (SdI), Spanish Facturae with VERI*FACTU and Polish KSeF FA(3) for the countries that report invoices to the tax office.', 'semiauto-invoicing' ),
+                        __( 'Smart PDF + e-invoice in one file: Factur-X / ZUGFeRD hybrid PDFs that people can read and accounting software can import, at every level from MINIMUM to EXTENDED.', 'semiauto-invoicing' ),
+                        __( 'Public-sector ready: French Chorus Pro and German XRechnung invoices for government customers.', 'semiauto-invoicing' ),
+                        __( 'Asia, Middle East and Pacific: Malaysia (MyInvois), UAE, Oman (including consumer e-invoices from your start date), Singapore, Japan, Australia and New Zealand.', 'semiauto-invoicing' ),
+                        __( 'Registered for tax abroad? Add your foreign tax numbers once and invoices for that country use them automatically.', 'semiauto-invoicing' ),
+                        __( 'Catches mistakes before they cost you: missing or invalid customer IDs are checked first, with plain-language tips on what to fill in and where.', 'semiauto-invoicing' )
                     ),
                 ),
                 'barcode'  => array(
                     'icon'     => 'dashicons-tag',
-                    'title'    => __( 'Automated Barcodes & QR Tracking', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Embed high-density scan codes and instant order tracking on receipts and invoices.', 'semiauto-invoicing' ),
+                    'title'    => __( 'Barcodes & QR Codes on Every Document', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'Make receipts and invoices quick to scan at the counter, in the warehouse or on the customer\'s phone.', 'semiauto-invoicing' ),
                     'features' => array(
-                        __( 'Alphanumeric Code 128 & GS1 GTIN/UPC EAN-13 Barcode engines', 'semiauto-invoicing' ),
-                        __( 'Dynamic QR codes linking directly to customer order status & invoice verification', 'semiauto-invoicing' ),
-                        __( 'Custom text, tracking URL, and tokenized order number encodings', 'semiauto-invoicing' ),
-                        __( 'Vector-crisp SVG/PNG rendering optimized for POS thermal & laser print output', 'semiauto-invoicing' )
+                        __( 'Scannable barcodes: Code 128 and EAN-13 / GTIN barcodes that work with standard scanners.', 'semiauto-invoicing' ),
+                        __( 'QR codes customers can use: one scan opens the order status or the invoice check page.', 'semiauto-invoicing' ),
+                        __( 'Your content, your way: encode the order number, a tracking link or your own text.', 'semiauto-invoicing' ),
+                        __( 'Sharp on any printer: crisp output on thermal receipt printers and office laser printers alike.', 'semiauto-invoicing' )
                     ),
                 ),
                 'design'   => array(
                     'icon'     => 'dashicons-art',
-                    'title'    => __( 'Design Studio & Document Customization', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Complete typography, branding colors, and document styling controls.', 'semiauto-invoicing' ),
+                    'title'    => __( 'Make Every Document Look Like Your Brand', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'Fonts, colors and layout controls, with a live preview so you see every change instantly.', 'semiauto-invoicing' ),
                     'features' => array(
-                        __( 'International font sets including DejaVu Sans with Arabic & Asian glyph support', 'semiauto-invoicing' ),
-                        __( 'Thermal POS monospaced typography & custom line height adjustments', 'semiauto-invoicing' ),
-                        __( 'Custom brand accent colors, font colors, and high-fidelity preview canvases', 'semiauto-invoicing' ),
-                        __( 'Interactive Live Preview iframe that renders template tweaks in real-time', 'semiauto-invoicing' )
+                        __( 'Fonts for every language, including Arabic and Asian characters.', 'semiauto-invoicing' ),
+                        __( 'Receipt-style typography for thermal printers, with adjustable line spacing.', 'semiauto-invoicing' ),
+                        __( 'Your brand colors for accents and text.', 'semiauto-invoicing' ),
+                        __( 'Live preview: tweak a setting and watch the document update right away.', 'semiauto-invoicing' )
                     ),
                 ),
                 'extras'   => array(
                     'icon'     => 'dashicons-cart',
-                    'title'    => __( 'Custom Fees & Enterprise Add-ons', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Add recurring or conditional checkout surcharges, packaging fees, and gratuities.', 'semiauto-invoicing' ),
-                    'features' => array(__( 'Dynamic custom checkout fees repeater with fixed or percentage calculations', 'semiauto-invoicing' ), __( 'Taxable fee integration mapped automatically to Peppol XML line items', 'semiauto-invoicing' ), __( 'Purchase Order (PO) checkout tracking and sequential invoice numbering', 'semiauto-invoicing' )),
+                    'title'    => __( 'Extra Fees, Done Right', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'Add packaging fees, service charges or tips at checkout, and have them appear correctly on every invoice.', 'semiauto-invoicing' ),
+                    'features' => array(
+                        __( 'Add as many fees as you need, as a fixed amount or a percentage of the order.', 'semiauto-invoicing' ),
+                        __( 'Only when it makes sense: set a fee to apply only above a chosen order amount.', 'semiauto-invoicing' ),
+                        __( 'Tax handled per fee, including the Italian stamp duty (bollo), so your invoices and e-invoices stay correct.', 'semiauto-invoicing' ),
+                        __( 'Purchase Order (PO) numbers at checkout and sequential invoice numbers for business customers.', 'semiauto-invoicing' )
+                    ),
                 ),
                 'gateways' => array(
                     'icon'     => 'dashicons-cloud',
-                    'title'    => __( 'Peppol Access Point & Multi-Gateway Integration (StoreCove & A-Cube)', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Direct automated cloud transmission to government tax portals and enterprise buyers via StoreCove and A-Cube Peppol API.', 'semiauto-invoicing' ),
+                    'title'    => __( 'Send E-Invoices Automatically (StoreCove & A-Cube)', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'Connect your own StoreCove or A-Cube account and your e-invoices are delivered to your customers and, where required, to the tax office, without leaving WooCommerce.', 'semiauto-invoicing' ),
                     'features' => array(
-                        __( 'Multi-Gateway architecture supporting StoreCove and A-Cube Peppol API', 'semiauto-invoicing' ),
-                        __( 'Automated UBL 2.1 XML and JSON mode transmission on order completion', 'semiauto-invoicing' ),
-                        __( 'Live transmission status tracking (Delivered, Accepted, Rejected, Cleared) inside order metabox', 'semiauto-invoicing' ),
-                        __( 'Interactive Legal Entity selection & Hydra API discovery for multi-entity businesses', 'semiauto-invoicing' )
+                        __( 'Send on autopilot: e-invoices go out when an order is completed, over the Peppol network.', 'semiauto-invoicing' ),
+                        __( 'Tax-office connections: Italy (SdI), Spain (VERI*FACTU) and Poland (KSeF) through A-Cube, plus StoreCove\'s national networks.', 'semiauto-invoicing' ),
+                        __( 'Always know where an invoice is: delivered, accepted, rejected or cleared, shown right on the order screen.', 'semiauto-invoicing' ),
+                        __( 'No double sending: each invoice goes out once, through one gateway, and the tax-office copy is never mixed up with the customer copy.', 'semiauto-invoicing' ),
+                        __( 'Several companies or tax registrations? Pick the right account for each one.', 'semiauto-invoicing' )
                     ),
                 ),
                 'billing'  => array(
                     'icon'     => 'dashicons-portfolio',
-                    'title'    => __( 'Document Control & Billing Documents', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Every document of an order in one tree, issued once and kept unchanged: corrections, credit and debit notes, advance, final and summary invoices.', 'semiauto-invoicing' ),
+                    'title'    => __( 'All Your Billing Documents in One Place', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'See every invoice, credit note and correction of an order in one simple tree. Once a document is issued it stays exactly as it was, the way accountants and tax offices expect.', 'semiauto-invoicing' ),
                     'features' => array(
-                        __( 'Corrected invoices, cancellations, price reductions and debit notes in the pattern each e-invoicing profile allows', 'semiauto-invoicing' ),
-                        __( 'Advance and final invoices, and summary invoices for business customers that can be cancelled and re-issued', 'semiauto-invoicing' ),
-                        __( 'Split export invoices for goods and services, recorded payments, and e-invoices held until the delivery data is entered', 'semiauto-invoicing' ),
-                        __( 'Locked issued documents, gap-free numbering, deletion protection and an accountant CSV export', 'semiauto-invoicing' )
+                        __( 'Fix mistakes the proper way: corrected invoices, cancellations, price reductions and debit notes, in the form each country accepts.', 'semiauto-invoicing' ),
+                        __( 'Deposits and monthly billing: advance and final invoices, and summary invoices for your business customers.', 'semiauto-invoicing' ),
+                        __( 'Real-world orders handled: separate invoices for goods and services, part payments, and invoices that wait until the delivery details are in.', 'semiauto-invoicing' ),
+                        __( 'Audit-ready: issued documents are locked, numbers have no gaps, nothing can be deleted by accident, and your accountant gets a CSV export.', 'semiauto-invoicing' )
                     ),
                 ),
                 'storage'  => array(
                     'icon'     => 'dashicons-database',
-                    'title'    => __( 'Document Storage & Automated Retention', 'semiauto-invoicing' ),
-                    'subtitle' => __( 'Automated retention schedules, multi-format file management, and bulk ZIP archiving.', 'semiauto-invoicing' ),
+                    'title'    => __( 'Keep Every Document Safe and Tidy', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'Store your documents for as long as you need, find them in seconds and download them all at once.', 'semiauto-invoicing' ),
                     'features' => array(
-                        __( 'Configurable document retention periods with automatic background purging', 'semiauto-invoicing' ),
-                        __( 'Multi-tab document explorer (Thermal receipts, A4 invoices, credit notes & XML)', 'semiauto-invoicing' ),
-                        __( 'One-click bulk ZIP archive generation and secure admin export', 'semiauto-invoicing' ),
-                        __( 'Granular single and bulk document deletion with storage size meters', 'semiauto-invoicing' )
+                        __( 'Set how long documents are kept, and old ones are cleaned up for you.', 'semiauto-invoicing' ),
+                        __( 'Browse receipts, invoices, credit notes and e-invoice files in separate tabs.', 'semiauto-invoicing' ),
+                        __( 'Download everything as one ZIP file in a single click.', 'semiauto-invoicing' ),
+                        __( 'Delete one file or many, and see how much space your documents use.', 'semiauto-invoicing' )
                     ),
                 ),
             );
@@ -470,7 +471,7 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
 						<span class="ogpsr-showcase-banner__guarantee">
 							<span class="dashicons dashicons-lock ogpsr-v-middle"></span>
 							<?php 
-            esc_html_e( 'The Pro version provides advanced compliance assistance, automated XML generation, and cross-border standards support.', 'semiauto-invoicing' );
+            esc_html_e( 'Premium does the e-invoicing work for you: the right format for each customer, created and sent automatically from your WooCommerce orders.', 'semiauto-invoicing' );
             ?>
 						</span>
 					</div>
@@ -494,7 +495,7 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
                     'title' => __( 'Thermal POS Pro Add-ons', 'semiauto-invoicing' ),
                     'desc'  => sprintf( 
                         /* translators: %s: Hyperlink to Premium version */
-                        __( 'Kitchen companion slips, cashier staff rosters & overrides, automated receipt reminders, sequential receipt numbering, and cash drawer pulse triggers are available in the %s.', 'semiauto-invoicing' ),
+                        __( 'Print kitchen slips with every order, track which cashier served each sale, number receipts in sequence, send automatic receipt reminders and open the cash drawer on print, all in the %s.', 'semiauto-invoicing' ),
                         $premium_link
                      ),
                 ),
@@ -503,7 +504,7 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
                     'title' => __( 'A4 Documents Pro Add-ons', 'semiauto-invoicing' ),
                     'desc'  => sprintf( 
                         /* translators: %s: Hyperlink to Premium version */
-                        __( 'Automated Credit Notes on refunds, continuous sequential invoice numbering, Purchase Order (PO) checkout fields, online payment links, and the VAT reverse charge and margin scheme mentions in the official wording of every EU language are available in the %s.', 'semiauto-invoicing' ),
+                        __( 'Credit notes created for you on every refund, invoice numbers in sequence, a Purchase Order field at checkout, pay-online links, totals shown in up to three currencies with official exchange rates, tax-office QR codes (KSeF, VERI*FACTU), and the correct VAT wording in every EU language, all in the %s.', 'semiauto-invoicing' ),
                         $premium_link
                      ),
                 ),

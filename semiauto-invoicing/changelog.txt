@@ -1,5 +1,16 @@
 == Changelog ==
 
+= 8.5.3 =
+[//]: # fs_premium_only_begin
+* Premium: Credit notes, documents covering part of an order and the tax row the plugin works out for e-invoices show the tax rate in the tax label, e.g. "Tax (19% + 7%)" or "VAT (19%)".
+* Premium: The A4 "Show Tax per Line" column shows the tax name with its rate, e.g. "MwSt (19%)", with the EN 16931 category in front on e-invoices ("S · MwSt (19%)").
+[//]: # fs_premium_only_end
+* Custom Terms & Conditions (thermal and A4): every new line typed with Enter now starts a new line on the document and in the live preview. The field is plain text only: HTML, scripts and code are removed when it is saved and when it is printed, and shortcodes print as typed text.
+* Tax rows on receipts and invoices show the rate charged on the order, e.g. "VAT (5%)"; the rows, their order and the amounts stay exactly as on the WooCommerce order and e-mails. Rates edited or deleted later do not change existing documents.
+* Address lines no longer show a comma before the country when city, state and postcode are empty, nor a space before the comma; the shipping country and state print by name instead of their codes.
+* PDFs keep the space before WooCommerce's "(includes … tax)" note when prices are shown including tax.
+* Admin: button icons line up with the button text again on WordPress 7 (its button styles pushed smaller icons below the text).
+
 = 8.5.2 =
 [//]: # fs_premium_only_begin
 * Premium: Partial refunds: WooCommerce's partial refund e-mail now carries the credit note when "Refunded order" is selected for credit notes, and every refund e-mail carries only the credit note of that refund.

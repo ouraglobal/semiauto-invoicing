@@ -175,6 +175,8 @@
 
 .ogpsr-border-top { border-top: 1px solid #ccd0d4; }
 .ogpsr-flex-center { display: flex; align-items: center; }
+.ogpsr-flex-align-center { display: flex; align-items: center; }
+.ogpsr-gap-10 { gap: 10px; }
 .ogpsr-mr-5 { margin-right: 5px; }
 .ogpsr-mt-10 { margin-top: 10px; }
 .ogpsr-pt-10 { padding-top: 10px; }
@@ -316,7 +318,7 @@
 
 .ogpsr-status-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
     gap: 30px;
     margin-bottom: 30px;
 }
@@ -875,7 +877,58 @@ table.form-table tr:has(.ogpsr-compact-showcase-banner) td {
     box-sizing: border-box;
 }
 
+/* -------------------------------------------------------
+   Settings sections as white cards.
+   WooCommerce prints each section as h2 + description + table.form-table;
+   together they form one card (header + body). Showcase tabs keep their own
+   look; premium exceptions live in ogpsr-admin__premium_only.css.
+------------------------------------------------------- */
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > table.form-table {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 12px;
+    margin: 20px 0 0;
+    padding: 8px 28px 12px;
+    box-sizing: border-box;
+}
 
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2:has(+ table.form-table),
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2:has(+ div[id$="-description"] + table.form-table) {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    margin: 20px 0 0;
+    padding: 20px 28px 4px;
+}
+
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2 + div[id$="-description"]:has(+ table.form-table) {
+    background: #ffffff;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    display: flow-root;
+    margin: 0;
+    padding: 0 28px 4px;
+}
+
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2 + table.form-table,
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2 + div[id$="-description"] + table.form-table {
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+    margin-top: 0;
+}
+
+/* Boxes rendered inside a card stay flat, so cards never nest. */
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > table.form-table td > .ogpsr-white-box {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin-top: 0 !important;
+    padding: 0 !important;
+}
 
 .ogpsr-admin-preview-column {
     width: 380px;
@@ -1094,6 +1147,33 @@ table.form-table tr:has(.ogpsr-compact-showcase-banner) td {
 
 /* Mobile Responsive */
 @media (max-width: 782px) {
+    .ogpsr-status-card {
+        padding: 20px 16px;
+    }
+
+    .ogpsr-status-table td,
+    .ogpsr-status-table td:first-child {
+        width: auto;
+        box-sizing: border-box;
+    }
+
+    .ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > table.form-table {
+        padding: 4px 16px 12px;
+    }
+
+    .ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > table.form-table td :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+        max-width: 100%;
+    }
+
+    .ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2:has(+ table.form-table),
+    .ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2:has(+ div[id$="-description"] + table.form-table) {
+        padding: 16px 16px 4px;
+    }
+
+    .ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab) > .ogpsr-admin-settings-column > h2 + div[id$="-description"]:has(+ table.form-table) {
+        padding: 0 16px 4px;
+    }
+
     .ogpsr-admin-split-layout {
         grid-template-columns: 100% !important;
     }

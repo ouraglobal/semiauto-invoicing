@@ -433,7 +433,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 OG_PSR_Settings::get( 'ogpsr_footer_text', '' )
             );
             if ( 'thermal' === $doc_type ) {
-                $hash_data[] = OG_PSR_Settings::get( 'ogpsr_paper_width', '57' );
+                $hash_data[] = (string) OG_PSR_Settings::get_paper_width();
                 $hash_data[] = OG_PSR_Settings::get( 'ogpsr_thermal_terms_and_conditions', '' );
                 $hash_data[] = OG_PSR_Settings::get( 'ogpsr_show_tax_inclusion_line', 'yes' );
                 $hash_data[] = OG_PSR_Settings::get( 'ogpsr_thermal_show_coupon_codes', 'yes' );
@@ -679,7 +679,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 999,
                 2
             );
-            $paper_width_mm = (int) OG_PSR_Settings::get( 'ogpsr_paper_width', '57' );
+            $paper_width_mm = OG_PSR_Settings::get_paper_width();
             $doc = null;
             if ( class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 $doc = OG_PSR_Document_Data_Engine::build_document_context( $order, 'thermal_receipt', (string) $paper_width_mm . 'mm' );

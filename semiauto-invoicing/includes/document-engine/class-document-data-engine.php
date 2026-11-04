@@ -38,7 +38,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             $page_format = sanitize_key( $requested_format );
             if ( empty( $page_format ) ) {
                 if ( 'thermal_receipt' === $doc_type ) {
-                    $paper_width = OG_PSR_Settings::get( 'ogpsr_paper_width', '57' );
+                    $paper_width = (string) OG_PSR_Settings::get_paper_width();
                     $page_format = 'thermal_' . $paper_width . 'mm';
                 } else {
                     $page_format = 'a4';
@@ -58,7 +58,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 if ( preg_match( '/(\\d+)mm/', $page_format, $matches ) ) {
                     $paper_width_mm = (int) $matches[1];
                 } else {
-                    $paper_width_mm = (int) OG_PSR_Settings::get( 'ogpsr_paper_width', '57' );
+                    $paper_width_mm = OG_PSR_Settings::get_paper_width();
                 }
             }
             // 3. Resolve Font Family & Styling Customizations

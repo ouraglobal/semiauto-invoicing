@@ -117,6 +117,13 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
                             'value' => $invoice_number,
                         );
                     }
+                    $receipt_number = $order->get_meta( '_ogpsr_thermal_receipt_number' );
+                    if ( !empty( $receipt_number ) ) {
+                        $meta_items[] = array(
+                            'name'  => __( 'Thermal Receipt Number', 'semiauto-invoicing' ),
+                            'value' => $receipt_number,
+                        );
+                    }
                     if ( !empty( $meta_items ) ) {
                         $data_to_export[] = array(
                             'group_id'    => 'ogpsr_documents',
@@ -135,7 +142,7 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
         }
 
         /**
-         * Register personal data eraser.
+         * Register our custom personal data eraser.
          *
          * @param array $erasers
          * @return array
@@ -149,13 +156,24 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
         }
 
         /**
-         * Erase/Anonymize non-financial cache and document references for a customer.
+         * Erase order document references, temporary caches, and files for a customer.
+         *
+         * Respects statutory retention obligations:
+         * - By default, commercial invoice records and generated PDFs are retained as financial records.
+         * - Non-statutory caches, preview artifacts, and session locks are always deleted.
+         * - If filtered via ogpsr_privacy_retain_financial_records, physical files are safely deleted
+         *   using the WordPress Filesystem API within the plugin's containment boundary.
          *
          * @param string $email_address
          * @param int    $page
          * @return array
          */
         public static function customer_data_eraser( $email_address, $page = 1 ) {
+            global $wp_filesystem;
+            if ( !function_exists( 'WP_Filesystem' ) ) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+            }
+            WP_Filesystem();
             $items_removed = 0;
             $items_retained = 0;
             $messages = array();
@@ -164,14 +182,11 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
                 'limit'         => 50,
                 'page'          => $page,
             ) );
-            if ( !empty( $orders ) ) {
-                global $wp_filesystem;
-                if ( empty( $wp_filesystem ) ) {
-                    require_once ABSPATH . 'wp-admin/includes/file.php';
-                    WP_Filesystem();
-                }
+            $storage_root = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_upload_root() : (function () {
                 $upload_dir = wp_upload_dir();
-                $storage_root = wp_normalize_path( $upload_dir['basedir'] . '/semiauto-invoicing' );
+                return wp_normalize_path( $upload_dir['basedir'] . '/semiauto-invoicing' );
+            })() );
+            if ( !empty( $orders ) ) {
                 foreach ( $orders as $order ) {
                     $order_id = $order->get_id();
                     $has_statutory_doc = false;
@@ -180,7 +195,8 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
                         '_ogpsr_a4_path',
                         '_ogpsr_thermal_path',
                         '_ogpsr_packaging_path',
-                        '_ogpsr_invoice_number'
+                        '_ogpsr_invoice_number',
+                        '_ogpsr_thermal_receipt_number'
                     );
                     foreach ( $doc_meta_keys as $key ) {
                         if ( !empty( $order->get_meta( $key ) ) ) {
@@ -243,16 +259,16 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
                                 ++$docs_removed;
                             }
                         }
-                        if ( $docs_removed > 0 || $files_deleted > 0 ) {
+                        if ( $files_deleted > 0 || $docs_removed > 0 ) {
                             $order->save_meta_data();
                             ++$items_removed;
-                            /* translators: 1: Order ID, 2: Deleted files count, 3: Removed meta records count */
-                            $erasure_msg_fmt = __( 'Document metadata (%2$d records) and physical stored files (%1$d files) for Order #%3$s were removed from database and disk.', 'semiauto-invoicing' );
+                            /* translators: 1: Order ID, 2: Deleted files count, 3: Anonymized document records count */
+                            $removal_msg_fmt = __( 'Document records for Order #%1$s were removed (%2$d files deleted, %3$d document attributes cleared).', 'semiauto-invoicing' );
                             $messages[] = sprintf(
-                                $erasure_msg_fmt,
+                                $removal_msg_fmt,
+                                $order_id,
                                 $files_deleted,
-                                $docs_removed,
-                                $order_id
+                                $docs_removed
                             );
                         }
                     }

@@ -1,5 +1,33 @@
 == Changelog ==
 
+= 8.6.1 =
+[//]: # fs_premium_only_begin
+* Premium: A-Cube Peppol gateway: canonical UBL 2.1 JSON transposition with leaf-node attribute wrapping, numeric casts, and explicit repeating element preservation.
+* Premium: A-Cube Peppol gateway: multi-country sandbox SMP capability auto-registration and automated 24-hour JWT token lifecycle renewal.
+* Premium: E-invoicing validation: Australian Business Number (ABN) mod-89 checksum verification and sovereign participant routing.
+* Premium: Dedicated privacy handler: isolated e-invoicing disclosures, buyer tax identifier export, and gateway transmission trail erasure inside dedicated premium class.
+[//]: # fs_premium_only_end
+* Privacy & GDPR: Refactored WordPress Personal Data Exporter and Eraser to pure delegation architecture with strict Free-tier code purity.
+* Document engine: optimized in-memory XML node sanitization and stream handling.
+
+= 8.6.0 =
+[//]: # fs_premium_only_begin
+* Premium: New e-invoicing profiles: Italian FatturaPA 1.2.3 (SdI), Spanish Facturae 3.2.2 with VERI*FACTU reporting, Polish KSeF FA(3) and Oman PINT OM 1.0.1, each with its own order box panel, checkout fields and official-rule refusals.
+* Premium: A-Cube country services: Italy (SdI), Spain (VERI*FACTU, with a review draft for OSS sales), Poland (KSeF, with the KSeF number and QR code on the PDF), and Peppol services for Belgium, Norway, Slovakia and the UAE; a gateway-agnostic network registry with signed webhooks per service.
+* Premium: Dual and triple currency totals on the PDF: the order currency, the tax or buyer currency and an optional fixed currency, each with its official rate line.
+* Premium: Conditional custom fees (applies above an order subtotal), with per-row tax status and the Italian stamp duty purpose.
+* Premium: Tax-authority copies (SdI, VERI*FACTU, KSeF) are always sent, never twice, and are neither blocked by nor blocking a Peppol delivery copy; "PDF only" orders still send the authority copy.
+* Premium: One gateway per document: another gateway's card shows "Already transmitted through ... (status)"; a failed or rejected transmission frees the document. A second Peppol copy goes only to a different receiver, after the admin confirms it is a copy.
+* Premium: Alternate profiles are limited to the profiles of the seller's and the buyer's country (VAT Directive art. 218 / 219a); an alternate Factur-X level no longer changes the order's own level.
+* Premium: Foreign tax registrations: registration type per country (Singapore OVR / local agent, Malaysia LVG, Poland without a fixed establishment, where KSeF becomes an optional alternate), and the StoreCove / A-Cube legal entity of each registration with per-environment API keys.
+* Premium: PDF legal mentions: exemption and reverse-charge wording per category, the KSeF / VERI*FACTU QR code on every copy, IGIC / IPSI tax names, OSS rows naming the Member State, Singapore customer accounting, UAE reverse charge and credit note value statements, "FACTURA RECTIFICATIVA" titles for Facturae corrections, and PINT OM category names.
+* Premium: Oman (Decision 189/2026): choose your e-invoicing start group in the settings; from that date consumer invoices are issued electronically (buyer address 997770000099 with the Seller UUID) and held from transmission until the Tax Authority announces the licensed providers; the order box shows the 15-day issue deadline. Simplified invoices only under OMR 500.
+* Premium: PINT MY foreign buyers get the general TIN (EI00000000020); refusals of the national profiles open the field that fixes them.
+* Premium: KSeF: the invoice PDF and XML are held from customer e-mails until KSeF issues the invoice, then sent with the KSeF number.
+[//]: # fs_premium_only_end
+* Admin: every settings section is one white card, also on phones (no sideways scrolling).
+* Admin: the Premium feature overview on each settings tab is rewritten in plain language and lists the 8.6.0 features (new countries and tax-office connections, conditional fees, multi-currency totals).
+
 = 8.5.3 =
 [//]: # fs_premium_only_begin
 * Premium: Credit notes, documents covering part of an order and the tax row the plugin works out for e-invoices show the tax rate in the tax label, e.g. "Tax (19% + 7%)" or "VAT (19%)".

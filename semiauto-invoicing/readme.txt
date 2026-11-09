@@ -2,8 +2,8 @@
 Contributors: ouraglobal, salmansh169
 Tags: woocommerce, thermal receipt, packaging, pdf invoice, e-invoicing
 Requires at least: 6.0
-Tested up to: 7.1
-Stable tag: 8.6.0
+Tested up to: 7.1.4
+Stable tag: 8.6.1
 Requires PHP: 8.0
 WC requires at least: 10.0.0
 WC tested up to: 11.2.1
@@ -91,10 +91,6 @@ Yes, developers can customize the storage directory using the `ogpsr_document_st
 = Can customers download their invoices from My Account? =
 Yes, authenticated customers can download their PDF invoices directly from the WooCommerce My Account orders screen.
 
-= What global e-invoicing formats and gateways are supported in Pro? =
-Our premium engine supports server-side PEPPOL BIS Billing 3.0, PINT EU (V1.1.1), Singapore PINT (SG V1.4.1), Malaysia PINT (MY V1.3.1), UAE PINT (PINT-AE), Australia/New Zealand PINT (AUNZ-PINT V1.1.3), Japan PINT (PINT-JP), Oman PINT (PINT OM V1.0.1), Factur-X 1.09.2 / ZUGFeRD 2.5.2 (PDF/A-3), German XRechnung (3.0.2), Italian FatturaPA (1.2.3, SdI), Spanish Facturae (3.2.2, VERI*FACTU) and Polish KSeF FA(3) XML generation.
-
-Additionally, Pro features native Peppol Access Point transmission via StoreCove API v2 and A-Cube Peppol API across international jurisdictions. It operates on a transparent Bring Your Own Key (BYOK) model—merchants connect directly using their own gateway credentials without recurring gateway markups or middleware lock-in.
 
 
 = Is this plugin compatible with High-Performance Order Storage (HPOS)? =
@@ -115,8 +111,9 @@ SemiAuto Invoicing supports PNG, WebP, and JPEG images. For optimal print clarit
 
 == Upgrade Notice ==
 
-= 8.6.0 =
-Settings sections are shown as clean white cards, also on phones, and the Premium feature overview on each tab is easier to read.
+= 8.6.1 =
+Maintenance update with privacy delegation architecture, stability fixes, and document generation optimizations.
+
 
 == Screenshots ==
 
@@ -127,11 +124,12 @@ Settings sections are shown as clean white cards, also on phones, and the Premiu
 
 == Changelog ==
 
-= 8.6.0 =
-* Admin: every settings section is one white card, also on phones (no sideways scrolling).
-* Admin: the Premium feature overview on each settings tab is rewritten in plain language and lists the 8.6.0 features (new countries and tax-office connections, conditional fees, multi-currency totals).
+= 8.6.1 =
+* Privacy & GDPR: Refactored WordPress Personal Data Exporter and Eraser to pure delegation architecture with strict Free-tier code purity.
+* Document engine: optimized in-memory XML node sanitization and stream handling.
 
-[See changelog.txt for full release history prior to v8.6.0]
+
+[See changelog.txt for full release history prior to v8.6.1]
 
 == Third-Party Libraries & Copyright ==
 

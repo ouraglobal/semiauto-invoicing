@@ -164,6 +164,73 @@
     color: #2271b1;
 }
 
+/* Note instead of buttons (no documents yet) */
+.ogpsr-hub-note {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Document retention notice after an erasure request (My Account) */
+.ogpsr-retention-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.ogpsr-retention-popup__card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 480px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 28px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+}
+
+.ogpsr-retention-popup__card h2 {
+    margin: 0 0 12px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1d2327;
+}
+
+.ogpsr-retention-popup__card p {
+    margin: 0 0 20px 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #475569;
+}
+
+.ogpsr-retention-popup__close {
+    display: inline-block;
+    padding: 12px 20px;
+    border-radius: 6px;
+    background: #1d2327;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.ogpsr-retention-popup__close:hover,
+.ogpsr-retention-popup__close:focus {
+    background: #334155;
+    color: #fff;
+}
+
+.ogpsr-retention-popup__close:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+
 
 
 .ogpsr-hub-empty {
@@ -182,8 +249,17 @@
 
 /* Responsive Tweak */
 @media (max-width: 600px) {
+    /* Visually hidden (not display:none) so screen readers keep the column headers. */
     .ogpsr-hub-table thead {
-        display: none;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
     .ogpsr-hub-table tbody td {
         display: block;

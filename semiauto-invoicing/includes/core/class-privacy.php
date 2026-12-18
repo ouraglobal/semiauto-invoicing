@@ -22,7 +22,121 @@ if ( !class_exists( 'OG_PSR_Privacy' ) ) {
             // 2. Register Personal Data Exporters
             add_filter( 'wp_privacy_personal_data_exporters', array(__CLASS__, 'register_exporter') );
             // 3. Register Personal Data Erasers
-            add_filter( 'wp_privacy_personal_data_erasers', array(__CLASS__, 'register_eraser') );
+            // Before WooCommerce's eraser (priority 10): it removes the e-mail address the orders are found by.
+            add_filter( 'wp_privacy_personal_data_erasers', array(__CLASS__, 'register_eraser'), 5 );
+            // 4. Tell the customer which documents are kept: when they confirm the request, in the e-mail that closes it,
+            // and once in My Account.
+            add_filter(
+                'user_request_action_confirmed_message',
+                array(__CLASS__, 'add_retention_to_confirmation'),
+                20,
+                2
+            );
+            add_filter( 'user_erasure_fulfillment_email_content', array(__CLASS__, 'add_retention_to_email'), 20 );
+            add_action( 'template_redirect', array(__CLASS__, 'close_retention_notice') );
+            add_action( 'wp_footer', array(__CLASS__, 'render_retention_notice') );
+        }
+
+        /**
+         * What the shop tells a customer who asked to have personal data erased: which documents are kept, why, and for
+         * how long when the shop set a period.
+         *
+         * @return string Plain text, empty when no notice is shown.
+         */
+        public static function get_retention_notice() {
+            $sentences = array(__( 'Invoices and receipts that were issued for your orders are not erased with the rest of your personal data. They are business records, and tax and accounting laws require us to keep them with the details printed on them.', 'semiauto-invoicing' ));
+            $period = '';
+            $sentences[] = ( '' !== $period ? $period : __( 'We keep them for as long as these laws require.', 'semiauto-invoicing' ) );
+            $sentences[] = __( 'If you have questions about this, please contact us. You also have the right to complain to your data protection authority.', 'semiauto-invoicing' );
+            /**
+             * Filters the document retention notice for a customer who asked to have personal data erased.
+             *
+             * @param string $notice Plain text; an empty text shows no notice.
+             */
+            return trim( wp_strip_all_tags( (string) apply_filters( 'ogpsr_document_retention_notice', implode( ' ', $sentences ) ) ) );
+        }
+
+        /**
+         * Adds the notice to the page a customer sees after confirming an erasure request.
+         *
+         * @param string $message    Message of the page (HTML).
+         * @param int    $request_id Request ID.
+         * @return string
+         */
+        public static function add_retention_to_confirmation( $message, $request_id ) {
+            $request = wp_get_user_request( $request_id );
+            $notice = ( $request && 'remove_personal_data' === $request->action_name ? self::get_retention_notice() : '' );
+            return ( '' === $notice ? $message : $message . '<p>' . esc_html( $notice ) . '</p>' );
+        }
+
+        /**
+         * Adds the notice to the e-mail that tells a customer their data was erased.
+         *
+         * @param string $content E-mail text.
+         * @return string
+         */
+        public static function add_retention_to_email( $content ) {
+            $notice = self::get_retention_notice();
+            return ( '' === $notice ? $content : $content . "\n\n" . $notice );
+        }
+
+        /**
+         * The current customer's latest confirmed or completed erasure request whose notice they have not closed yet.
+         *
+         * @return int Request ID, 0 when there is none.
+         */
+        private static function get_unseen_erasure_request() {
+            $user = wp_get_current_user();
+            if ( !$user->exists() || '' === (string) $user->user_email ) {
+                return 0;
+            }
+            // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.get_posts_get_posts -- One row, only on My Account pages; get_posts() keeps the request private to this class.
+            $requests = get_posts( array(
+                'post_type'        => 'user_request',
+                'post_name__in'    => array('remove_personal_data'),
+                'title'            => $user->user_email,
+                'post_status'      => array('request-confirmed', 'request-completed'),
+                'numberposts'      => 1,
+                'fields'           => 'ids',
+                'suppress_filters' => false,
+            ) );
+            $request_id = (int) ($requests[0] ?? 0);
+            return ( $request_id > 0 && '' === (string) get_post_meta( $request_id, '_ogpsr_retention_notice_seen', true ) ? $request_id : 0 );
+        }
+
+        /**
+         * Pop-up in My Account for a customer who asked to have personal data erased, shown until they close it.
+         */
+        public static function render_retention_notice() {
+            if ( !function_exists( 'is_account_page' ) || !is_account_page() ) {
+                return;
+            }
+            $request_id = self::get_unseen_erasure_request();
+            $notice = ( $request_id > 0 ? self::get_retention_notice() : '' );
+            if ( '' === $notice ) {
+                return;
+            }
+            $close_url = wp_nonce_url( add_query_arg( 'ogpsr_retention_seen', $request_id ), 'ogpsr_retention_seen_' . $request_id );
+            echo '<div class="ogpsr-retention-popup"><div class="ogpsr-retention-popup__card" role="dialog" aria-labelledby="ogpsr-retention-title" aria-describedby="ogpsr-retention-text">';
+            echo '<h2 id="ogpsr-retention-title">' . esc_html__( 'About your invoices and receipts', 'semiauto-invoicing' ) . '</h2>';
+            echo '<p id="ogpsr-retention-text">' . esc_html( $notice ) . '</p>';
+            echo '<a class="ogpsr-retention-popup__close" href="' . esc_url( $close_url ) . '" autofocus>' . esc_html__( 'I understand', 'semiauto-invoicing' ) . '</a>';
+            echo '</div></div>';
+        }
+
+        /**
+         * Remembers on the request that the customer closed the notice.
+         */
+        public static function close_retention_notice() {
+            if ( !isset( $_GET['ogpsr_retention_seen'], $_GET['_wpnonce'] ) ) {
+                return;
+            }
+            $request_id = absint( wp_unslash( $_GET['ogpsr_retention_seen'] ) );
+            if ( $request_id > 0 && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'ogpsr_retention_seen_' . $request_id ) && self::get_unseen_erasure_request() === $request_id ) {
+                update_post_meta( $request_id, '_ogpsr_retention_notice_seen', (string) time() );
+            }
+            wp_safe_redirect( remove_query_arg( array('ogpsr_retention_seen', '_wpnonce') ) );
+            exit;
         }
 
         /**

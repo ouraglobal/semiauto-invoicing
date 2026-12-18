@@ -47,21 +47,29 @@ if ( !class_exists( 'OG_PSR_Download_Handler' ) ) {
                     'response' => 403,
                 ) );
             }
-            // Find the file using the generator's existence logic
+            $is_staff = current_user_can( 'edit_shop_orders' ) || current_user_can( 'manage_woocommerce' );
+            // The shop's own download may create the document; a customer only gets a document the shop already created.
             $generator = new OG_PSR_PDF_Generator();
             $file_path = null;
             switch ( $format ) {
                 case 'thermal':
-                    $file_path = $generator->generate_thermal( $order_id );
+                    $file_path = ( $is_staff ? $generator->generate_thermal( $order_id ) : OG_PSR_PDF_Generator::get_customer_file( $order, $format ) );
                     break;
                 case 'a4':
-                    $file_path = $generator->generate_a4( $order_id );
+                    $file_path = ( $is_staff ? $generator->generate_a4( $order_id ) : OG_PSR_PDF_Generator::get_customer_file( $order, $format ) );
                     break;
                 case 'packaging':
-                    $file_path = $generator->generate_packaging( $order_id );
+                    $file_path = ( $is_staff ? $generator->generate_packaging( $order_id ) : OG_PSR_PDF_Generator::get_customer_file( $order, $format ) );
                     break;
                 default:
                     break;
+            }
+            // The reason is for the shop (settings, missing data), never for the customer.
+            if ( !$is_staff && (is_wp_error( $file_path ) || empty( $file_path )) ) {
+                self::refuse_unavailable();
+            }
+            if ( !$is_staff && 'a4' === $format ) {
+                OG_PSR_PDF_Generator::mark_sent( $order_id );
             }
             if ( is_wp_error( $file_path ) ) {
                 wp_die( esc_html( $file_path->get_error_message() ), esc_html__( 'Generation Failed', 'semiauto-invoicing' ), array(
@@ -123,6 +131,17 @@ if ( !class_exists( 'OG_PSR_Download_Handler' ) ) {
                 return;
             }
             exit;
+        }
+
+        /**
+         * Ends a customer's request for a document the shop has not provided.
+         *
+         * @return void
+         */
+        private static function refuse_unavailable() {
+            wp_die( esc_html__( 'This document is not available yet. Please contact the shop.', 'semiauto-invoicing' ), esc_html__( 'Not Found', 'semiauto-invoicing' ), array(
+                'response' => 404,
+            ) );
         }
 
         /**

@@ -36,6 +36,15 @@ if ( !class_exists( 'OG_PSR_Settings_Helpers' ) ) {
         }
 
         /**
+         * The e-mails a document can be attached to: not the plugin's own, which already carry their document or none.
+         *
+         * @return array Email IDs and titles.
+         */
+        public static function get_attachment_emails() {
+            return array_filter( self::get_wc_emails(), static fn( $email_id ) => 0 !== strpos( (string) $email_id, 'ogpsr_' ), ARRAY_FILTER_USE_KEY );
+        }
+
+        /**
          * Get all WooCommerce order statuses
          *
          * @return array
@@ -89,7 +98,11 @@ if ( !class_exists( 'OG_PSR_Settings_Helpers' ) ) {
             if ( !isset( $emails['OG_PSR_Email_Customer_Document'] ) ) {
                 return false;
             }
-            return (bool) $emails['OG_PSR_Email_Customer_Document']->trigger( $order, $file_path, $doc_type );
+            $sent = (bool) $emails['OG_PSR_Email_Customer_Document']->trigger( $order, $file_path, $doc_type );
+            if ( $sent && 'a4' === $document_type ) {
+                OG_PSR_PDF_Generator::mark_sent( $order_id );
+            }
+            return $sent;
         }
 
         /**
@@ -159,6 +172,126 @@ if ( !class_exists( 'OG_PSR_Settings_Helpers' ) ) {
                 } ) );
             }
             return $clean;
+        }
+
+        /**
+         * Options of a generation trigger: an order status, or none.
+         *
+         * @return array<string, string>
+         */
+        public static function get_trigger_options() {
+            return array(
+                '' => __( 'Manually only', 'semiauto-invoicing' ),
+            ) + self::get_order_statuses();
+        }
+
+        /**
+         * Note on a document's settings tab while that document is switched off.
+         *
+         * @param string $format thermal, a4 or packaging.
+         * @return string HTML, empty when the document is on.
+         */
+        public static function get_format_note( $format ) {
+            if ( OG_PSR_PDF_Generator::is_format_enabled( $format ) ) {
+                return '';
+            }
+            return ' <strong>' . esc_html__( 'This document is switched off, so it is neither created nor e-mailed.', 'semiauto-invoicing' ) . '</strong> <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=pdf_smart_receipts' ) ) . '">' . esc_html__( 'Switch it on under General > Enable Formats', 'semiauto-invoicing' ) . '</a>';
+        }
+
+        /**
+         * The "Automatic A4 Invoice" choice of the General tab. It has no option of its own: it shows and changes the A4
+         * Documents settings.
+         *
+         * @return array<int, array> WooCommerce settings fields.
+         */
+        public static function get_a4_automation_fields() {
+            $choice = self::get_a4_automation();
+            $desc = __( 'Applies to new orders. You can fine-tune it on the A4 Documents tab.', 'semiauto-invoicing' );
+            if ( 'custom' === $choice ) {
+                $desc = __( 'You use your own settings from the A4 Documents tab. They stay as they are unless you choose one of these.', 'semiauto-invoicing' );
+            }
+            $mailer = ( function_exists( 'WC' ) && WC()->mailer() ? WC()->mailer() : null );
+            foreach ( ( $mailer ? $mailer->get_emails() : array() ) as $email ) {
+                if ( is_object( $email ) && isset( $email->id ) && 'customer_completed_order' === $email->id && !$email->is_enabled() ) {
+                    $desc .= ' ' . __( 'Note: the completed-order e-mail is switched off in WooCommerce > Settings > Emails, so no invoice is e-mailed with it.', 'semiauto-invoicing' );
+                }
+            }
+            return array(array(
+                'title' => __( 'Automatic Invoices', 'semiauto-invoicing' ),
+                'type'  => 'title',
+                'desc'  => __( 'Choose whether A4 invoices are made and e-mailed for you.', 'semiauto-invoicing' ),
+                'id'    => 'ogpsr_a4_automation_section',
+            ), array(
+                'title'   => __( 'A4 Invoice', 'semiauto-invoicing' ),
+                'type'    => 'radio',
+                'id'      => 'ogpsr_a4_automation',
+                'options' => array(
+                    'auto'   => __( 'Automatic: the invoice is created when the order is completed and attached to the completed-order e-mail.', 'semiauto-invoicing' ),
+                    'manual' => __( 'I decide each time: you create the invoice from the order, and it is attached to no e-mail. Customers see it in My Documents once you created it.', 'semiauto-invoicing' ),
+                ),
+                'default' => '',
+                'value'   => $choice,
+                'desc'    => $desc,
+            ), array(
+                'type' => 'sectionend',
+                'id'   => 'ogpsr_a4_automation_section',
+            ));
+        }
+
+        /**
+         * The choice the saved A4 settings amount to.
+         *
+         * @return string auto, manual, or custom for any other combination.
+         */
+        public static function get_a4_automation() {
+            $trigger = (string) get_option( 'ogpsr_a4_generation_trigger', '' );
+            $emails = array_filter( (array) get_option( 'ogpsr_a4_email_ids', array() ) );
+            if ( '' === $trigger && empty( $emails ) ) {
+                return 'manual';
+            }
+            $formats = (array) get_option( 'ogpsr_receipt_formats', array('thermal') );
+            return ( 'completed' === $trigger && in_array( 'customer_completed_order', $emails, true ) && in_array( 'a4', $formats, true ) ? 'auto' : 'custom' );
+        }
+
+        /**
+         * Saves the choice into the A4 settings when it differs from what they already amount to. "Automatic" keeps the
+         * other e-mails the invoice is attached to.
+         *
+         * @param mixed $value     Value cleaned by WooCommerce.
+         * @param array $option    Setting definition.
+         * @param mixed $raw_value Unslashed submitted value.
+         * @return null Nothing is stored under the field's own name.
+         */
+        public static function save_a4_automation( $value, $option, $raw_value ) {
+            unset($value, $option);
+            if ( self::get_a4_automation() === $raw_value ) {
+                return null;
+            }
+            if ( 'auto' === $raw_value ) {
+                $emails = array_filter( (array) get_option( 'ogpsr_a4_email_ids', array() ) );
+                update_option( 'ogpsr_a4_generation_trigger', 'completed' );
+                update_option( 'ogpsr_a4_email_ids', array_values( array_unique( array_merge( $emails, array('customer_completed_order') ) ) ) );
+            } elseif ( 'manual' === $raw_value ) {
+                update_option( 'ogpsr_a4_generation_trigger', '' );
+                update_option( 'ogpsr_a4_email_ids', array() );
+            }
+            return null;
+        }
+
+        /**
+         * Switches the A4 format on together with a new "Automatic" choice. Once the choice is saved, removing the format
+         * again is respected.
+         *
+         * @param mixed $formats Submitted formats.
+         * @return mixed
+         */
+        public static function add_a4_format( $formats ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Both settings save handlers verify their nonce before they save.
+            $choice = ( isset( $_POST['ogpsr_a4_automation'] ) ? sanitize_key( wp_unslash( $_POST['ogpsr_a4_automation'] ) ) : '' );
+            if ( 'auto' !== $choice || 'auto' === self::get_a4_automation() ) {
+                return $formats;
+            }
+            return array_values( array_unique( array_merge( array_filter( (array) $formats ), array('a4') ) ) );
         }
 
     }

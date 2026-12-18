@@ -58,11 +58,39 @@ if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
         }
 
         /**
+         * AJAX: test that the documents folder cannot be downloaded from the web (storage protection).
+         */
+        public static function test_storage_protection_ajax() {
+            check_ajax_referer( 'ogpsr_storage_test_nonce', 'nonce' );
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error( array(
+                    'message' => __( 'Insufficient permissions.', 'semiauto-invoicing' ),
+                ) );
+            }
+            if ( !class_exists( 'OG_PSR_Security' ) ) {
+                wp_send_json_error( array(
+                    'message' => __( 'The security module is not loaded.', 'semiauto-invoicing' ),
+                ) );
+            }
+            $status = OG_PSR_Security::run_protection_probe();
+            $described = OG_PSR_Security::describe_protection();
+            if ( 'unknown' === $status && !$described['ready'] ) {
+                $described['message'] .= ' ' . __( 'The test could not reach your site from the server (a firewall or a local address can block it).', 'semiauto-invoicing' );
+            }
+            wp_send_json_success( array(
+                'status'  => $status,
+                'ready'   => $described['ready'],
+                'message' => $described['message'],
+            ) );
+        }
+
+        /**
          * AJAX: Purge the "Turbo-Burst" Transient cache.
          */
         public static function purge_cache_ajax() {
             check_ajax_referer( 'ogpsr_purge_cache_nonce', 'nonce' );
-            if ( !current_user_can( 'manage_options' ) ) {
+            // Same capability as the other settings actions, so shop managers can purge the document cache too.
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
                 wp_send_json_error( array(
                     'message' => __( 'Insufficient permissions.', 'semiauto-invoicing' ),
                 ) );
@@ -135,6 +163,8 @@ if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
                     $msg = __( 'File regenerated successfully.', 'semiauto-invoicing' );
                     if ( 'a4' === $format && OG_PSR_PDF_Generator::is_document_locked( wc_get_order( $order_id ) ) ) {
                         $msg = __( 'This document was issued, so it was kept unchanged. Corrections are made with a new document.', 'semiauto-invoicing' );
+                    } elseif ( false !== OG_PSR_Document_Registry::get_meta_key( $format ) && OG_PSR_PDF_Generator::is_personal_data_erased( wc_get_order( $order_id ) ) ) {
+                        $msg = __( 'The customer\'s personal data was erased from this order, so the existing document was kept unchanged.', 'semiauto-invoicing' );
                     }
                     if ( $send_email ) {
                         $msg .= ( $email_sent ? ' ' . __( 'Email sent to customer.', 'semiauto-invoicing' ) : ' ' . __( 'Email sending failed.', 'semiauto-invoicing' ) );

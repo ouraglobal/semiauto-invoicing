@@ -104,7 +104,7 @@ if ( ! class_exists( 'OG_PSR_Email_Customer_Document' ) && class_exists( 'WC_Ema
 					$this->get_subject(),
 					$this->get_content(),
 					$this->get_headers(),
-					array_merge( $this->get_attachments(), array( $file_path ) )
+					array_values( array_unique( array_merge( (array) $this->get_attachments(), array( $file_path ) ) ) )
 				);
 			}
 

@@ -42,12 +42,14 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
 										<?php 
                 echo esc_html( $group['label'] );
                 ?></h3>
-									<table class="ogpsr-status-table">
+									<table class="ogpsr-status-table" aria-label="<?php 
+                echo esc_attr( $group['label'] );
+                ?>">
 										<?php 
                 foreach ( $group['data'] as $item ) {
                     ?>
 											<tr>
-												<td>
+												<td role="rowheader">
 													<?php 
                     echo esc_html( $item['label'] );
                     ?>
@@ -306,7 +308,9 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
             ?>">
 						<img id="ogpsr_logo_preview_img" src="<?php 
             echo esc_url( $preview_src );
-            ?>" class="ogpsr-logo-preview-img" alt="">
+            ?>" class="ogpsr-logo-preview-img" alt="<?php 
+            esc_attr_e( 'Selected logo', 'semiauto-invoicing' );
+            ?>">
 					</div>
 
 					<div class="ogpsr-flex-align-center ogpsr-gap-10">
@@ -582,7 +586,7 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
             echo '<div class="ogpsr-preview-canvas">';
             echo '<div class="ogpsr-preview-error-notice ogpsr-hide" id="ogpsr-preview-error-notice"></div>';
             echo '<div class="ogpsr-preview-iframe-wrapper" id="ogpsr-preview-wrapper">';
-            echo '<iframe id="ogpsr-preview-iframe" src="about:blank" sandbox="allow-same-origin"></iframe>';
+            echo '<iframe id="ogpsr-preview-iframe" src="about:blank" sandbox="allow-same-origin" title="' . esc_attr__( 'Document preview', 'semiauto-invoicing' ) . '"></iframe>';
             echo '<div class="ogpsr-preview-loader">';
             echo '<span class="dashicons dashicons-update spin"></span>';
             echo '</div>';

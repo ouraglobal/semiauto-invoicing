@@ -25,9 +25,10 @@ class OG_PSR_Addon_Parser {
 	 * Structured YITH data is preferred; public metadata is a fallback for older orders.
 	 *
 	 * @param WC_Order_Item_Product|object $item Order item.
+	 * @param bool $include_item_meta Also return the item's plain options (false when the caller prints them itself).
 	 * @return array List of formatted add-on strings.
 	 */
-	public static function get_addons( $item ) {
+	public static function get_addons( $item, $include_item_meta = true ) {
 		$addons = array();
 		if ( ! is_object( $item ) || ! method_exists( $item, 'get_meta_data' ) ) {
 			return $addons;
@@ -65,7 +66,7 @@ class OG_PSR_Addon_Parser {
 				continue;
 			}
 
-			if ( is_string( $value ) && '' !== trim( $value ) ) {
+			if ( $include_item_meta && is_string( $value ) && '' !== trim( $value ) ) {
 				$display_key = $meta->display_key ?? $meta->key;
 				$addons[]    = self::clean_display_text( $display_key . ': ' . $value );
 			}
@@ -167,10 +168,14 @@ class OG_PSR_Addon_Parser {
 			return '';
 		}
 
-		$text    = wp_strip_all_tags( (string) $value );
-		$charset = function_exists( 'get_bloginfo' ) ? get_bloginfo( 'charset' ) : 'UTF-8';
-		if ( ! is_string( $charset ) || '' === $charset ) {
-			$charset = 'UTF-8';
+		$text = wp_strip_all_tags( (string) $value );
+		// The site charset is read once per request (this runs for every add-on row).
+		static $charset = null;
+		if ( null === $charset ) {
+			$charset = function_exists( 'get_bloginfo' ) ? get_bloginfo( 'charset' ) : 'UTF-8';
+			if ( ! is_string( $charset ) || '' === $charset ) {
+				$charset = 'UTF-8';
+			}
 		}
 
 		return trim( html_entity_decode( $text, ENT_QUOTES, $charset ) );

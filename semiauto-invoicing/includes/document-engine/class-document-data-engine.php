@@ -63,6 +63,9 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             }
             // 3. Resolve Font Family & Styling Customizations
             $raw_font = OG_PSR_Settings::get( 'ogpsr_font_family', 'DejaVu Sans' );
+            if ( $is_thermal ) {
+                $raw_font = OG_PSR_Settings::get( 'ogpsr_thermal_font_family', $raw_font );
+            }
             $font_family = ( class_exists( 'OG_PSR_Document_Registry' ) ? OG_PSR_Document_Registry::sanitize_font_family( $raw_font ) : 'DejaVu Sans' );
             $accent_color = ( $is_thermal ? OG_PSR_Settings::get( 'ogpsr_thermal_accent_color', OG_PSR_Settings::get( 'ogpsr_accent_color', '#333333' ) ) : OG_PSR_Settings::get( 'ogpsr_accent_color', '#1e293b' ) );
             if ( empty( $accent_color ) || !preg_match( '/^#[a-fA-F0-9]{6}$/', $accent_color ) ) {
@@ -96,7 +99,10 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                     $title = __( 'TAX INVOICE', 'semiauto-invoicing' );
                     break;
             }
-            $document_number = '#' . $order_id;
+            // The number the shop and the customer know the order by; a refund has none of its own.
+            $order_number = ( method_exists( $order, 'get_order_number' ) ? ltrim( (string) $order->get_order_number(), '#' ) : '' );
+            $order_number = ( '' !== $order_number ? $order_number : (string) $order_id );
+            $document_number = '#' . $order_number;
             $date_created = ( $order->get_date_created() ? $order->get_date_created()->date_i18n( get_option( 'date_format' ) ) : '' );
             // Compute Due Date and Payment Terms (honoring order overrides and A4 settings)
             $due_date = '';
@@ -215,6 +221,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 'country'      => $seller_country,
                 'country_code' => $raw_store_country,
                 'contact'      => $seller_contact,
+                'vat_number'   => trim( (string) OG_PSR_Settings::get( 'ogpsr_vat_number', '' ) ),
                 'email'        => '',
                 'phone'        => '',
                 'website'      => '',
@@ -550,6 +557,9 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 'time'      => $chwazi_time,
             );
             // 8. Line Items Context
+            // A receipt shows its prices as WooCommerce shows them to the customer: with tax when the shop displays prices
+            // including tax, so the lines match the subtotal below them.
+            $show_gross = $is_thermal && $order instanceof WC_Order && 'incl' === get_option( 'woocommerce_tax_display_cart' ) && (float) $order->get_total_tax() > 0;
             $line_items = array();
             if ( method_exists( $order, 'get_items' ) ) {
                 foreach ( $order->get_items() as $item_id => $item ) {
@@ -557,7 +567,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                         continue;
                     }
                     $product = ( method_exists( $item, 'get_product' ) ? $item->get_product() : null );
-                    $qty = (int) (( method_exists( $item, 'get_quantity' ) ? $item->get_quantity() : 1 ));
+                    $qty = (float) (( method_exists( $item, 'get_quantity' ) ? $item->get_quantity() : 1 ));
                     $total = (float) (( method_exists( $item, 'get_total' ) ? $item->get_total() : 0 ));
                     $subtotal = (float) (( method_exists( $item, 'get_subtotal' ) ? $item->get_subtotal() : 0 ));
                     $tax = (float) (( method_exists( $item, 'get_total_tax' ) ? $item->get_total_tax() : 0 ));
@@ -590,7 +600,8 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                             $ean_gtin = $sku;
                         }
                     }
-                    $addons = ( class_exists( 'OG_PSR_Addon_Parser' ) ? OG_PSR_Addon_Parser::get_addons( $item ) : array() );
+                    // The item's own options are in $meta_strings; the parser adds the selections of add-on plugins.
+                    $addons = ( class_exists( 'OG_PSR_Addon_Parser' ) ? OG_PSR_Addon_Parser::get_addons( $item, !method_exists( $item, 'get_formatted_meta_data' ) ) : array() );
                     $line_items[] = array(
                         'id'          => $item_id,
                         'name'        => $item->get_name(),
@@ -602,7 +613,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                         'unit_price'  => wc_price( $unit_price, array(
                             'currency' => $order->get_currency(),
                         ) ),
-                        'subtotal'    => wc_price( $subtotal, array(
+                        'subtotal'    => wc_price( ( $show_gross ? $order->get_line_subtotal( $item, true ) : $subtotal ), array(
                             'currency' => $order->get_currency(),
                         ) ),
                         'tax'         => wc_price( $tax, array(
@@ -664,7 +675,8 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                     if ( 'discount' === $key && !empty( $coupons ) ) {
                         $show_coupons = ( $is_thermal ? 'yes' === OG_PSR_Settings::get( 'ogpsr_thermal_show_coupon_codes', 'yes' ) : 'yes' === OG_PSR_Settings::get( 'ogpsr_a4_show_coupon_codes', 'yes' ) );
                         if ( $show_coupons ) {
-                            $label = __( 'Discount', 'semiauto-invoicing' ) . ' (' . implode( ', ', $coupons ) . '):';
+                            /* translators: %s: comma-separated coupon codes */
+                            $label = sprintf( __( 'Discount (%s):', 'semiauto-invoicing' ), implode( ', ', $coupons ) );
                         } else {
                             $label = __( 'Discount:', 'semiauto-invoicing' );
                         }
@@ -781,6 +793,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             $doc = array(
                 'order'                => $order,
                 'order_id'             => $order_id,
+                'order_number'         => $order_number,
                 'is_refund'            => false,
                 'doc_type'             => $doc_type,
                 'page_format'          => $page_format,
@@ -813,10 +826,10 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 'payment_methods'      => OG_PSR_Settings::get_active_payment_methods_titles(),
                 'show_payment_methods' => OG_PSR_Settings::get( 'ogpsr_show_payment_methods', 'no' ),
                 'payment_method_title' => ( method_exists( $order, 'get_payment_method_title' ) ? $order->get_payment_method_title() : '' ),
-                'footer_text'          => OG_PSR_Settings::get( 'ogpsr_footer_text', __( 'Thank you for your business!', 'semiauto-invoicing' ) ),
+                'footer_text'          => OG_PSR_Settings::get( 'ogpsr_footer_text', __( 'Thank you for your order!', 'semiauto-invoicing' ) ),
                 'header_text'          => OG_PSR_Settings::get( 'ogpsr_header_text', '' ),
                 'base_rules'           => $compiled_css,
-                'show_tax_inclusion'   => $is_thermal && 'yes' === OG_PSR_Settings::get( 'ogpsr_show_tax_inclusion_line', 'yes' ),
+                'show_tax_inclusion'   => $show_gross && 'yes' === OG_PSR_Settings::get( 'ogpsr_show_tax_inclusion_line', 'yes' ),
                 'show_sku'             => 'yes' === OG_PSR_Settings::get( 'ogpsr_a4_show_product_sku', 'no' ),
                 'show_ean'             => 'yes' === OG_PSR_Settings::get( 'ogpsr_a4_show_product_ean', 'no' ),
                 'show_product_meta'    => true,

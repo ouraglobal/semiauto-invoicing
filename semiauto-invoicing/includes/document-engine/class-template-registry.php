@@ -90,14 +90,23 @@ if ( ! class_exists( 'OG_PSR_Template_Registry' ) ) {
 			$base_rules    = '';
 			$css_file_path = defined( 'OG_PSR_PATH' ) ? OG_PSR_PATH . 'assets/css/ogpsr-document-template.css' : dirname( dirname( __DIR__ ) ) . '/assets/css/ogpsr-document-template.css';
 
-			global $wp_filesystem;
-			if ( empty( $wp_filesystem ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-				WP_Filesystem();
-			}
+			// The stylesheet is read from disk once per request (bulk generation renders many documents in one request).
+			static $base_rules_cache = array();
+			if ( isset( $base_rules_cache[ $css_file_path ] ) ) {
+				$base_rules = $base_rules_cache[ $css_file_path ];
+			} else {
+				global $wp_filesystem;
+				if ( empty( $wp_filesystem ) ) {
+					require_once ABSPATH . 'wp-admin/includes/file.php';
+					WP_Filesystem();
+				}
 
-			if ( $wp_filesystem && $wp_filesystem->exists( $css_file_path ) ) {
-				$base_rules = (string) $wp_filesystem->get_contents( $css_file_path );
+				if ( $wp_filesystem && $wp_filesystem->exists( $css_file_path ) ) {
+					$base_rules = (string) $wp_filesystem->get_contents( $css_file_path );
+				}
+				if ( '' !== $base_rules ) {
+					$base_rules_cache[ $css_file_path ] = $base_rules;
+				}
 			}
 
 			$is_thermal = ! empty( $doc['is_thermal'] );

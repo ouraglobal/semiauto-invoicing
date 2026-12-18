@@ -12,3 +12,18 @@
 .ogpsr-email-additional-content {
 	margin: 0 0 16px;
 }
+
+.ogpsr-email-problem {
+	margin: 0 0 16px;
+	padding: 12px 16px;
+	border: 1px solid #e2e8f0;
+	border-left: 4px solid #d63638;
+}
+
+.ogpsr-email-problem-title {
+	margin: 0 0 8px;
+}
+
+.ogpsr-email-problem-text {
+	margin: 0 0 8px;
+}

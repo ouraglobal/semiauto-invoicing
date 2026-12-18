@@ -174,7 +174,7 @@ class OG_PSR_Order_List_Actions {
             if ( in_array( 'a4', $enabled_formats, true ) ) {
                 $a4_url = OG_PSR_Download_Handler::get_download_url( $order_id, 'a4' );
                 printf(
-                    '<a href="%s" class="button ogpsr-list-btn ogpsr-btn-a4" target="_blank" title="%s"><span class="dashicons dashicons-pdf"></span> %s</a>',
+                    '<a href="%1$s" class="button ogpsr-list-btn ogpsr-btn-a4" target="_blank" title="%2$s" aria-label="%2$s"><span class="dashicons dashicons-pdf" aria-hidden="true"></span> %3$s</a>',
                     esc_url( $a4_url ),
                     esc_attr__( 'Download A4 Invoice', 'semiauto-invoicing' ),
                     esc_html__( 'A4', 'semiauto-invoicing' )
@@ -184,7 +184,7 @@ class OG_PSR_Order_List_Actions {
             if ( in_array( 'thermal', $enabled_formats, true ) ) {
                 $thermal_url = OG_PSR_Download_Handler::get_download_url( $order_id, 'thermal' );
                 printf(
-                    '<a href="%s" class="button ogpsr-list-btn ogpsr-btn-thermal" target="_blank" title="%s"><span class="dashicons dashicons-printer"></span> %s</a>',
+                    '<a href="%1$s" class="button ogpsr-list-btn ogpsr-btn-thermal" target="_blank" title="%2$s" aria-label="%2$s"><span class="dashicons dashicons-printer" aria-hidden="true"></span> %3$s</a>',
                     esc_url( $thermal_url ),
                     esc_attr__( 'Download Thermal Receipt', 'semiauto-invoicing' ),
                     esc_html__( 'Receipt', 'semiauto-invoicing' )
@@ -194,7 +194,7 @@ class OG_PSR_Order_List_Actions {
             if ( in_array( 'packaging', $enabled_formats, true ) ) {
                 $pkg_url = OG_PSR_Download_Handler::get_download_url( $order_id, 'packaging' );
                 printf(
-                    '<a href="%s" class="button ogpsr-list-btn ogpsr-btn-pkg" target="_blank" title="%s"><span class="dashicons dashicons-archive"></span> %s</a>',
+                    '<a href="%1$s" class="button ogpsr-list-btn ogpsr-btn-pkg" target="_blank" title="%2$s" aria-label="%2$s"><span class="dashicons dashicons-archive" aria-hidden="true"></span> %3$s</a>',
                     esc_url( $pkg_url ),
                     esc_attr__( 'Download Packaging Slip', 'semiauto-invoicing' ),
                     esc_html__( 'Pack', 'semiauto-invoicing' )

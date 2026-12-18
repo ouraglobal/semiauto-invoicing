@@ -63,15 +63,23 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
             $store_details_changed = self::has_store_details_changed( $order );
             wp_nonce_field( 'ogpsr_regenerate_file', 'ogpsr_regenerate_nonce' );
             echo '<div class="ogpsr-pdf-controls">';
+            // Documents are not created while the documents folder could be downloaded from the web: say so here instead
+            // of failing silently (Storage settings hold the test and the instructions).
+            if ( class_exists( 'OG_PSR_Security' ) && !OG_PSR_Security::ensure_directory_security() ) {
+                echo '<div class="ogpsr-store-diff-notice" role="alert">';
+                echo '    <span class="dashicons dashicons-lock" aria-hidden="true"></span>';
+                echo '    <span>' . esc_html__( 'Documents are blocked: the documents folder is not verified as protected from web access.', 'semiauto-invoicing' ) . ' <a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=pdf_smart_receipts&section=storage' ) ) . '">' . esc_html__( 'Protect it in Storage settings', 'semiauto-invoicing' ) . '</a></span>';
+                echo '</div>';
+            }
             if ( in_array( 'thermal', $enabled_formats, true ) ) {
                 $thermal_exists = $this->check_pdf_exists( $order, 'thermal' );
-                echo '<div class="ogpsr-pdf-item" data-format="thermal">';
+                echo '<div class="ogpsr-pdf-item" data-format="thermal" role="group" aria-label="' . esc_attr__( 'Thermal Receipt', 'semiauto-invoicing' ) . '">';
                 echo '  <div class="ogpsr-pdf-title">';
-                echo '      <span class="ogpsr-dot ' . (( $thermal_exists ? 'success' : 'missing' )) . '">●</span> ';
+                echo '      <span class="ogpsr-dot ' . (( $thermal_exists ? 'success' : 'missing' )) . '" aria-hidden="true">●</span> ';
                 echo esc_html__( 'Thermal Receipt', 'semiauto-invoicing' );
-                echo '      <span class="spinner ogpsr-spinner"></span>';
+                echo '      <span class="spinner ogpsr-spinner" aria-hidden="true"></span>';
                 echo '  </div>';
-                echo '  <div class="ogpsr-pdf-status ' . esc_attr( ( $thermal_exists ? 'exists' : 'missing' ) ) . '">';
+                echo '  <div class="ogpsr-pdf-status ' . esc_attr( ( $thermal_exists ? 'exists' : 'missing' ) ) . '" role="status" aria-live="polite">';
                 echo ( $thermal_exists ? esc_html__( 'Status: Generated', 'semiauto-invoicing' ) : esc_html__( 'Status: Not Generated', 'semiauto-invoicing' ) );
                 echo '  </div>';
                 echo '  <div class="ogpsr-pdf-actions">';
@@ -91,7 +99,7 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                 }
                 echo '  <div class="ogpsr-mt-5">';
                 echo '      <label>';
-                echo '          <input type="checkbox" class="ogpsr-send-email" />';
+                echo '          <input type="checkbox" class="ogpsr-send-email" aria-label="' . esc_attr__( 'Send the Thermal Receipt by email to the customer', 'semiauto-invoicing' ) . '" />';
                 echo esc_html__( 'Send email to customer', 'semiauto-invoicing' );
                 echo '      </label>';
                 echo '  </div>';
@@ -107,13 +115,13 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                 if ( apply_filters( 'ogpsr_show_primary_invoice_row', true, $order ) ) {
                     $a4_exists = $this->check_pdf_exists( $order, 'a4' );
                     $a4_locked = $a4_exists && OG_PSR_PDF_Generator::is_document_locked( $order );
-                    echo '<div class="ogpsr-pdf-item" data-format="a4">';
+                    echo '<div class="ogpsr-pdf-item" data-format="a4" role="group" aria-label="' . esc_attr__( 'A4 Invoice', 'semiauto-invoicing' ) . '">';
                     echo '  <div class="ogpsr-pdf-title">';
-                    echo '      <span class="ogpsr-dot ' . (( $a4_exists ? 'success' : 'missing' )) . '">●</span> ';
+                    echo '      <span class="ogpsr-dot ' . (( $a4_exists ? 'success' : 'missing' )) . '" aria-hidden="true">●</span> ';
                     echo esc_html__( 'Primary Order Invoice', 'semiauto-invoicing' );
-                    echo '      <span class="spinner ogpsr-spinner"></span>';
+                    echo '      <span class="spinner ogpsr-spinner" aria-hidden="true"></span>';
                     echo '  </div>';
-                    echo '  <div class="ogpsr-pdf-status ' . esc_attr( ( $a4_exists ? 'exists' : 'missing' ) ) . '">';
+                    echo '  <div class="ogpsr-pdf-status ' . esc_attr( ( $a4_exists ? 'exists' : 'missing' ) ) . '" role="status" aria-live="polite">';
                     if ( $a4_locked ) {
                         echo esc_html__( 'Status: Issued (locked)', 'semiauto-invoicing' );
                     } else {
@@ -132,6 +140,12 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                     echo esc_html__( 'Download', 'semiauto-invoicing' );
                     echo '      </a>';
                     echo '  </div>';
+                    if ( $a4_exists && !$a4_locked && OG_PSR_PDF_Generator::is_sent_invoice_kept( $order ) && OG_PSR_PDF_Generator::has_content_changed( $order, 'a4', true ) ) {
+                        echo '<div class="ogpsr-store-diff-notice">';
+                        echo '    <span class="dashicons dashicons-info" aria-hidden="true"></span>';
+                        echo '    <span>' . esc_html__( 'The order was changed after the customer received this invoice, so the invoice was kept as it is. "Regenerate" replaces it with a new version; send that version to the customer too.', 'semiauto-invoicing' ) . '</span>';
+                        echo '</div>';
+                    }
                     if ( $a4_exists && $store_details_changed && !$a4_locked ) {
                         echo '<div class="ogpsr-store-diff-notice">';
                         echo '    <span class="dashicons dashicons-info"></span>';
@@ -140,7 +154,7 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                     }
                     echo '  <div class="ogpsr-mt-5">';
                     echo '      <label>';
-                    echo '          <input type="checkbox" class="ogpsr-send-email" />';
+                    echo '          <input type="checkbox" class="ogpsr-send-email" aria-label="' . esc_attr__( 'Send the A4 Invoice by email to the customer', 'semiauto-invoicing' ) . '" />';
                     echo esc_html__( 'Send email to customer', 'semiauto-invoicing' );
                     echo '      </label>';
                     echo '  </div>';
@@ -149,13 +163,13 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
             }
             if ( in_array( 'packaging', $enabled_formats, true ) ) {
                 $pkg_exists = $this->check_pdf_exists( $order, 'packaging' );
-                echo '<div class="ogpsr-pdf-item" data-format="packaging">';
+                echo '<div class="ogpsr-pdf-item" data-format="packaging" role="group" aria-label="' . esc_attr__( 'Packaging Slip', 'semiauto-invoicing' ) . '">';
                 echo '  <div class="ogpsr-pdf-title">';
-                echo '      <span class="ogpsr-dot ' . (( $pkg_exists ? 'success' : 'missing' )) . '">●</span> ';
+                echo '      <span class="ogpsr-dot ' . (( $pkg_exists ? 'success' : 'missing' )) . '" aria-hidden="true">●</span> ';
                 echo esc_html__( 'Packaging Slip', 'semiauto-invoicing' );
-                echo '      <span class="spinner ogpsr-spinner"></span>';
+                echo '      <span class="spinner ogpsr-spinner" aria-hidden="true"></span>';
                 echo '  </div>';
-                echo '  <div class="ogpsr-pdf-status ' . esc_attr( ( $pkg_exists ? 'exists' : 'missing' ) ) . '">';
+                echo '  <div class="ogpsr-pdf-status ' . esc_attr( ( $pkg_exists ? 'exists' : 'missing' ) ) . '" role="status" aria-live="polite">';
                 echo ( $pkg_exists ? esc_html__( 'Status: Generated', 'semiauto-invoicing' ) : esc_html__( 'Status: Not Generated', 'semiauto-invoicing' ) );
                 echo '  </div>';
                 echo '  <div class="ogpsr-pdf-actions">';
@@ -174,7 +188,7 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                 }
                 echo '  <div class="ogpsr-mt-5">';
                 echo '      <label>';
-                echo '          <input type="checkbox" class="ogpsr-send-email" />';
+                echo '          <input type="checkbox" class="ogpsr-send-email" aria-label="' . esc_attr__( 'Send the Packaging Slip by email to the customer', 'semiauto-invoicing' ) . '" />';
                 echo esc_html__( 'Send email to customer', 'semiauto-invoicing' );
                 echo '      </label>';
                 echo '  </div>';
@@ -191,6 +205,9 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
          * @return bool
          */
         private function check_pdf_exists( $order, $format ) {
+            if ( !class_exists( 'OG_PSR_Document_Registry' ) ) {
+                return false;
+            }
             // OPTIMIZATION: Check meta path first via Document Registry
             $meta_key = OG_PSR_Document_Registry::get_meta_key( $format );
             if ( $meta_key ) {
@@ -200,7 +217,13 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                     return true;
                 }
             }
-            // Fallback: Scan filesystem directory for matching files
+            // Fallback: Scan filesystem directory for matching files (documents stored before their path was saved in
+            // the order). A scan that found nothing is remembered for a few hours so the order screen does not list the
+            // whole folder on every load; a newly generated document is found through its order meta above.
+            $scan_cache_key = 'ogpsr_doc_scan_' . sanitize_key( (string) $format ) . '_' . (( $order ? (int) $order->get_id() : 0 ));
+            if ( $order && 'none' === get_transient( $scan_cache_key ) ) {
+                return false;
+            }
             $upload_dir = wp_upload_dir();
             $subdir = OG_PSR_Document_Registry::get_storage_subdir_by_format( $format );
             $prefix = OG_PSR_Document_Registry::get_filename_prefix( $format );
@@ -223,7 +246,7 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                         $name = $file_info['name'];
                         if ( 0 === strpos( $name, $file_prefix ) && '.pdf' === substr( $name, -4 ) ) {
                             $candidate_file = $dir . '/' . $name;
-                            if ( class_exists( 'OG_PSR_Document_Registry' ) && OG_PSR_Document_Registry::validate_document_file( $candidate_file, $format ) ) {
+                            if ( class_exists( 'OG_PSR_Document_Registry' ) && OG_PSR_Document_Registry::validate_document_file( $candidate_file, $format ) && OG_PSR_PDF_Generator::is_file_of_order( $order, $format, $candidate_file ) ) {
                                 $existing[] = $candidate_file;
                             }
                         }
@@ -237,6 +260,9 @@ if ( !class_exists( 'OG_PSR_Order_Metabox' ) ) {
                     $order->save();
                 }
                 return true;
+            }
+            if ( $order ) {
+                set_transient( $scan_cache_key, 'none', 6 * HOUR_IN_SECONDS );
             }
             return false;
         }

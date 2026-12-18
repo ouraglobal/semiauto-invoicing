@@ -42,6 +42,10 @@ class OG_PSR_Settings_Definitions {
             'type' => 'sectionend',
             'id'   => 'ogpsr_format_options',
         );
+        $show_automation = true;
+        if ( $show_automation ) {
+            $settings = array_merge( $settings, OG_PSR_Settings_Helpers::get_a4_automation_fields() );
+        }
         $settings[] = array(
             'title' => __( 'Business Identity', 'semiauto-invoicing' ),
             'type'  => 'title',
@@ -54,7 +58,7 @@ class OG_PSR_Settings_Definitions {
             'id'   => 'ogpsr_logo_attachment_id',
             'desc' => __( 'Upload your business logo via the WordPress Media Library. Supported formats: PNG, WebP, JPEG (min 600px width for 300 DPI print quality). Vector SVGs are not supported to guarantee strict PDF/A print fidelity and server security.', 'semiauto-invoicing' ),
         );
-        $biz_name_desc = __( 'Your company name to be displayed on receipts and invoices.', 'semiauto-invoicing' ) . ' <button type="button" id="ogpsr_sync_woo_btn" class="button button-secondary ogpsr-sync-btn"><span class="dashicons dashicons-update ogpsr-v-middle"></span> ' . __( 'Sync from WooCommerce', 'semiauto-invoicing' ) . '</button><span id="ogpsr_sync_msg" class="ogpsr-sync-status-msg"></span>';
+        $biz_name_desc = __( 'Your company name to be displayed on receipts and invoices.', 'semiauto-invoicing' ) . ' <button type="button" id="ogpsr_sync_woo_btn" class="button button-secondary ogpsr-sync-btn"><span class="dashicons dashicons-update ogpsr-v-middle"></span> ' . __( 'Sync from WooCommerce', 'semiauto-invoicing' ) . '</button><span id="ogpsr_sync_msg" class="ogpsr-sync-status-msg" role="status" aria-live="polite"></span>';
         $settings[] = array(
             'name'     => __( 'Business Name', 'semiauto-invoicing' ),
             'type'     => 'text',
@@ -103,6 +107,17 @@ class OG_PSR_Settings_Definitions {
             'desc'     => __( 'Your store contact details (Phone, Email, Website, Operating Hours, etc.). Supports multiple lines.', 'semiauto-invoicing' ),
             'desc_tip' => true,
         );
+        $show_tax_number = true;
+        if ( $show_tax_number ) {
+            $settings[] = array(
+                'name'     => __( 'Tax / VAT Number', 'semiauto-invoicing' ),
+                'type'     => 'text',
+                'id'       => 'ogpsr_vat_number',
+                'default'  => '',
+                'desc'     => __( 'Your VAT, GST or other tax registration number, printed under your address on invoices and receipts. Most countries require it on a tax invoice. Leave empty if your business is not registered for tax.', 'semiauto-invoicing' ),
+                'desc_tip' => true,
+            );
+        }
         $settings[] = array(
             'name'              => __( 'Customer Details Visibility', 'semiauto-invoicing' ),
             'type'              => 'multiselect',
@@ -164,22 +179,23 @@ class OG_PSR_Settings_Definitions {
         $settings[] = array(
             'title' => __( 'Thermal Receipt Settings', 'semiauto-invoicing' ),
             'type'  => 'title',
+            'desc'  => OG_PSR_Settings_Helpers::get_format_note( 'thermal' ),
             'id'    => 'ogpsr_thermal_settings_section',
         );
         $settings[] = array(
             'name'     => __( 'Generation Trigger', 'semiauto-invoicing' ),
             'type'     => 'select',
             'id'       => 'ogpsr_thermal_generation_trigger',
-            'options'  => OG_PSR_Settings::get_order_statuses(),
-            'default'  => 'processing',
-            'desc'     => __( 'Automatically generate thermal receipt when order reaches this status.', 'semiauto-invoicing' ),
+            'options'  => OG_PSR_Settings_Helpers::get_trigger_options(),
+            'default'  => '',
+            'desc'     => __( 'Automatically generate thermal receipt when order reaches this status. "Manually only": you create it from the order, or it is created when it is e-mailed. Customers see it in My Documents after that.', 'semiauto-invoicing' ),
             'desc_tip' => true,
         );
         $settings[] = array(
             'name'              => __( 'Attach to Emails', 'semiauto-invoicing' ),
             'type'              => 'multiselect',
             'id'                => 'ogpsr_email_ids',
-            'options'           => OG_PSR_Settings::get_wc_emails(),
+            'options'           => OG_PSR_Settings_Helpers::get_attachment_emails(),
             'default'           => array('new_order'),
             'class'             => 'wc-enhanced-select',
             'desc'              => __( 'Emails to include the thermal receipt.', 'semiauto-invoicing' ),
@@ -210,7 +226,7 @@ class OG_PSR_Settings_Definitions {
             'name'     => __( 'Footer Text', 'semiauto-invoicing' ),
             'type'     => 'textarea',
             'id'       => 'ogpsr_footer_text',
-            'default'  => 'Thank you for your order!',
+            'default'  => __( 'Thank you for your order!', 'semiauto-invoicing' ),
             'desc'     => __( 'Text to display at the bottom of the receipt.', 'semiauto-invoicing' ),
             'desc_tip' => true,
         );
@@ -227,7 +243,7 @@ class OG_PSR_Settings_Definitions {
             'type'     => 'checkbox',
             'id'       => 'ogpsr_show_tax_inclusion_line',
             'default'  => 'yes',
-            'desc'     => __( 'Display "All prices include Tax" line above the pricing section.', 'semiauto-invoicing' ),
+            'desc'     => __( 'Display the "All prices include Tax" line above the prices. It is printed only when the receipt shows prices with tax: WooCommerce > Settings > Tax, "Display prices during basket and checkout" set to including tax.', 'semiauto-invoicing' ),
             'desc_tip' => true,
         );
         $settings[] = array(
@@ -261,23 +277,23 @@ class OG_PSR_Settings_Definitions {
         $settings[] = array(
             'title' => __( 'A4 Documents Settings', 'semiauto-invoicing' ),
             'type'  => 'title',
-            'desc'  => __( 'Configure basic trigger and attachment rules for A4 Documents (Invoices & Credit Notes).', 'semiauto-invoicing' ),
+            'desc'  => __( 'Configure basic trigger and attachment rules for A4 Documents (Invoices & Credit Notes).', 'semiauto-invoicing' ) . OG_PSR_Settings_Helpers::get_format_note( 'a4' ),
             'id'    => 'ogpsr_a4_general_settings_section',
         );
         $settings[] = array(
             'name'     => __( 'Generation Trigger', 'semiauto-invoicing' ),
             'type'     => 'select',
             'id'       => 'ogpsr_a4_generation_trigger',
-            'options'  => OG_PSR_Settings::get_order_statuses(),
-            'default'  => 'completed',
-            'desc'     => __( 'Automatically generate A4 invoice when order reaches this status.', 'semiauto-invoicing' ),
+            'options'  => OG_PSR_Settings_Helpers::get_trigger_options(),
+            'default'  => '',
+            'desc'     => __( 'Automatically generate A4 invoice when order reaches this status; customers see it in My Documents from then on. "Manually only": you create it from the order, or it is created when it is e-mailed; customers see it in My Documents after that.', 'semiauto-invoicing' ),
             'desc_tip' => true,
         );
         $settings[] = array(
             'name'              => __( 'Attach to Emails', 'semiauto-invoicing' ),
             'type'              => 'multiselect',
             'id'                => 'ogpsr_a4_email_ids',
-            'options'           => OG_PSR_Settings::get_wc_emails(),
+            'options'           => OG_PSR_Settings_Helpers::get_attachment_emails(),
             'default'           => array(),
             'class'             => 'wc-enhanced-select',
             'desc'              => __( 'Emails to include the A4 invoice.', 'semiauto-invoicing' ),
@@ -434,22 +450,23 @@ class OG_PSR_Settings_Definitions {
         $settings[] = array(
             'title' => __( 'Packaging Slip Settings', 'semiauto-invoicing' ),
             'type'  => 'title',
+            'desc'  => OG_PSR_Settings_Helpers::get_format_note( 'packaging' ),
             'id'    => 'ogpsr_packaging_settings_section',
         );
         $settings[] = array(
             'name'     => __( 'Generation Trigger', 'semiauto-invoicing' ),
             'type'     => 'select',
             'id'       => 'ogpsr_packaging_generation_trigger',
-            'options'  => OG_PSR_Settings::get_order_statuses(),
-            'default'  => 'processing',
-            'desc'     => __( 'Automatically generate packaging slip when order reaches this status.', 'semiauto-invoicing' ),
+            'options'  => OG_PSR_Settings_Helpers::get_trigger_options(),
+            'default'  => '',
+            'desc'     => __( 'Automatically generate packaging slip when order reaches this status. "Manually only": it is created from the order, or when it is e-mailed.', 'semiauto-invoicing' ),
             'desc_tip' => true,
         );
         $settings[] = array(
             'name'              => __( 'Attach to Emails', 'semiauto-invoicing' ),
             'type'              => 'multiselect',
             'id'                => 'ogpsr_packaging_email_ids',
-            'options'           => OG_PSR_Settings::get_wc_emails(),
+            'options'           => OG_PSR_Settings_Helpers::get_attachment_emails(),
             'default'           => array(),
             'class'             => 'wc-enhanced-select',
             'desc'              => __( 'Emails to include the packaging slip.', 'semiauto-invoicing' ),
@@ -514,7 +531,7 @@ class OG_PSR_Settings_Definitions {
                 'min' => '6',
                 'max' => '24',
             ),
-            'desc'              => __( 'Set the base font size in points (pt).', 'semiauto-invoicing' ),
+            'desc'              => __( 'Set the base font size in points (pt) for A4 invoices and packaging slips. Receipts use a fixed size that fits the paper roll.', 'semiauto-invoicing' ),
             'desc_tip'          => true,
         );
         $settings[] = array(
@@ -527,7 +544,7 @@ class OG_PSR_Settings_Definitions {
                 'min'  => '1',
                 'max'  => '3',
             ),
-            'desc'              => __( 'Adjust the vertical line spacing multiplier.', 'semiauto-invoicing' ),
+            'desc'              => __( 'Adjust the vertical line spacing of A4 invoices and packaging slips. Receipts use a fixed spacing.', 'semiauto-invoicing' ),
             'desc_tip'          => true,
         );
         $settings[] = array(
@@ -609,6 +626,36 @@ class OG_PSR_Settings_Definitions {
             'showcase' => 'storage',
             'id'       => 'ogpsr_storage_showcase_banner',
         );
+        // Document file protection (the documents folder must not be downloadable from the web).
+        if ( class_exists( 'OG_PSR_Security' ) ) {
+            $ogpsr_protection = OG_PSR_Security::describe_protection();
+            $ogpsr_server = OG_PSR_Security::get_server_type();
+            $ogpsr_protect_ds = '<span id="ogpsr_storage_protection_state" class="ogpsr-storage-protection-state" role="status" aria-live="polite">' . esc_html( $ogpsr_protection['message'] ) . '</span>';
+            if ( 'apache' !== $ogpsr_server && 'iis' !== $ogpsr_server ) {
+                $ogpsr_protect_ds .= '<br>' . esc_html__( 'nginx rule to add inside your server block (then reload nginx):', 'semiauto-invoicing' ) . ' <code>' . esc_html( OG_PSR_Security::get_nginx_deny_rule() ) . '</code>';
+            }
+            $ogpsr_protect_ds .= '<br><button type="button" id="ogpsr_test_storage_protection" class="button button-secondary">' . esc_html__( 'Test protection', 'semiauto-invoicing' ) . '</button>';
+            $settings[] = array(
+                'title' => __( 'Document File Protection', 'semiauto-invoicing' ),
+                'type'  => 'title',
+                'desc'  => $ogpsr_protect_ds,
+                'id'    => 'ogpsr_storage_protection_options',
+            );
+            if ( 'apache' !== $ogpsr_server && 'iis' !== $ogpsr_server ) {
+                $settings[] = array(
+                    'name'     => __( 'I Added the Server Rule', 'semiauto-invoicing' ),
+                    'type'     => 'checkbox',
+                    'id'       => OG_PSR_Security::PROTECTION_MANUAL_OPTION,
+                    'desc'     => __( 'Confirm that your server blocks web access to the documents folder. Use this only when the test cannot reach your site (for example a firewall blocks it); a failed test always keeps documents blocked.', 'semiauto-invoicing' ),
+                    'default'  => 'no',
+                    'desc_tip' => true,
+                );
+            }
+            $settings[] = array(
+                'type' => 'sectionend',
+                'id'   => 'ogpsr_storage_protection_options',
+            );
+        }
         // Uninstall Options
         $settings[] = array(
             'title' => __( 'Uninstall Options', 'semiauto-invoicing' ),
@@ -620,7 +667,7 @@ class OG_PSR_Settings_Definitions {
             'name'     => __( 'Delete All Data on Uninstall', 'semiauto-invoicing' ),
             'type'     => 'checkbox',
             'id'       => 'ogpsr_delete_on_uninstall',
-            'desc'     => __( 'When enabled, all plugin settings, cached PDFs, and related data will be permanently deleted when the plugin is uninstalled. This action cannot be undone. Issued invoices and credit notes, their numbers and the numbering counters are kept, because invoices must be retained.', 'semiauto-invoicing' ),
+            'desc'     => __( 'When enabled, the plugin settings, its records on the orders and its temporary files are permanently deleted when the plugin is uninstalled. This action cannot be undone. The documents themselves stay on your server, because business records must be kept for the legal retention period, and so do the numbers of issued invoices and credit notes. Delete the files yourself once that period has ended.', 'semiauto-invoicing' ),
             'default'  => 'no',
             'desc_tip' => true,
         );

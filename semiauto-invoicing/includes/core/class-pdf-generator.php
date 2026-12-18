@@ -52,7 +52,8 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 }
             }
             if ( !empty( $state_name ) ) {
-                return $country_name . ' - ' . $state_name;
+                /* translators: 1: country name, 2: state or region name */
+                return sprintf( _x( '%1$s - %2$s', 'country - state', 'semiauto-invoicing' ), $country_name, $state_name );
             }
             return $country_name;
         }
@@ -311,6 +312,10 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
          * @return string|null Absolute file path or null on failure
          */
         public function force_regenerate_thermal( $order_id ) {
+            $kept = ( self::is_personal_data_erased( wc_get_order( $order_id ) ) ? self::get_kept_file( wc_get_order( $order_id ), 'thermal' ) : '' );
+            if ( '' !== $kept ) {
+                return $kept;
+            }
             $fs = $this->init_filesystem();
             // Delete the thermal PDF recorded on the order (targeted: no directory listing)
             $dir = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_document_root( 'thermal_receipt' ) : wp_normalize_path( wp_upload_dir()['basedir'] . '/semiauto-invoicing/thermal-receipts' ) );
@@ -337,18 +342,303 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
         }
 
         /**
+         * Whether documents may be generated for an order. Always true in a store; a demonstration site can allow only
+         * its sample orders (filter ogpsr_allow_document_generation).
+         *
+         * @param int|WC_Abstract_Order $order_or_id Order, refund or ID.
+         * @param string                $document    Document: a4, thermal, packaging, xml, transmission.
+         * @return bool
+         */
+        public static function is_generation_allowed( $order_or_id, $document ) {
+            /**
+             * Filters whether a document may be generated (or sent) for an order.
+             *
+             * @param bool                  $allowed     True by default.
+             * @param int|WC_Abstract_Order $order_or_id Order, refund or ID.
+             * @param string                $document    a4, thermal, packaging, xml or transmission.
+             */
+            return (bool) apply_filters(
+                'ogpsr_allow_document_generation',
+                true,
+                $order_or_id,
+                (string) $document
+            );
+        }
+
+        /**
+         * Whether a document type is switched on (General > Enable Formats).
+         *
+         * @param string $format thermal, a4 or packaging.
+         * @return bool
+         */
+        public static function is_format_enabled( $format ) {
+            $formats = OG_PSR_Settings::get( 'ogpsr_receipt_formats', array('thermal') );
+            return in_array( $format, ( is_array( $formats ) ? $formats : array('thermal') ), true );
+        }
+
+        /**
+         * Whether a customer can open the document: only once the shop created it. A customer never creates one.
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @param string                  $format   a4, thermal or packaging.
+         * @return bool
+         */
+        public static function is_available_to_customer( $document, $format = 'a4' ) {
+            return '' !== self::get_customer_file( $document, $format );
+        }
+
+        /**
+         * The existing document a customer may download, exactly as the shop created it. It is never built or rebuilt for
+         * a customer, and it stays available when the order is cancelled or refunded later.
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @param string                  $format   a4, thermal or packaging.
+         * @return string File path, empty when there is none.
+         */
+        public static function get_customer_file( $document, $format ) {
+            $meta_key = OG_PSR_Document_Registry::get_meta_key( $format );
+            if ( !$document instanceof WC_Abstract_Order || !$meta_key ) {
+                return '';
+            }
+            $file = self::locate_recorded_file( (string) $document->get_meta( $meta_key ), $format );
+            if ( '' === $file ) {
+                return '';
+            }
+            // This filter is documented in generate_a4().
+            if ( 'a4' === $format && !$document instanceof WC_Order_Refund && !self::is_document_locked( $document ) && (bool) apply_filters( 'ogpsr_a4_invoice_withheld', false, $document ) ) {
+                return '';
+            }
+            return $file;
+        }
+
+        /**
+         * Whether an existing file belongs to the order, not only to its number: the order records it, or it was made
+         * after the order was placed. After a database restore or a move, WooCommerce can give a number again while the
+         * document of the earlier order is still on the server.
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @param string                  $format   a4, thermal, packaging or a premium format.
+         * @param string                  $file     File path.
+         * @return bool
+         */
+        public static function is_file_of_order( $document, $format, $file ) {
+            if ( !$document instanceof WC_Abstract_Order ) {
+                return false;
+            }
+            $meta_key = (string) OG_PSR_Document_Registry::get_meta_key( $format );
+            if ( '' !== $meta_key && basename( wp_normalize_path( (string) $document->get_meta( $meta_key ) ) ) === basename( $file ) ) {
+                return true;
+            }
+            global $wp_filesystem;
+            if ( empty( $wp_filesystem ) ) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+                WP_Filesystem();
+            }
+            $created = $document->get_date_created();
+            return $created && $wp_filesystem && (int) $wp_filesystem->mtime( $file ) >= $created->getTimestamp();
+        }
+
+        /**
+         * The document file an order records, also after the site moved to another folder or server.
+         *
+         * @param string $recorded_path Path recorded on the order.
+         * @param string $format        a4, thermal or packaging.
+         * @return string File path, empty when the file does not exist.
+         */
+        private static function locate_recorded_file( $recorded_path, $format ) {
+            $path = wp_normalize_path( (string) $recorded_path );
+            if ( '' === $path || OG_PSR_Document_Registry::validate_document_file( $path, $format ) ) {
+                return $path;
+            }
+            $position = strrpos( $path, '/semiauto-invoicing/' );
+            if ( false === $position ) {
+                return '';
+            }
+            $moved = wp_normalize_path( OG_PSR_Security::resolve_upload_root() . substr( $path, $position + strlen( '/semiauto-invoicing' ) ) );
+            return ( OG_PSR_Document_Registry::validate_document_file( $moved, $format ) ? $moved : '' );
+        }
+
+        /**
+         * Whether the customer's personal data was erased from the order (WooCommerce's privacy tools). Its documents are
+         * business records: a new version would replace the customer on them by the erased data.
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @return bool
+         */
+        public static function is_personal_data_erased( $document ) {
+            $order = ( $document instanceof WC_Order_Refund ? wc_get_order( $document->get_parent_id() ) : $document );
+            return $order instanceof WC_Abstract_Order && 'yes' === $order->get_meta( '_anonymized' );
+        }
+
+        /**
+         * Whether the customer already received the A4 invoice of the order, so it is no longer replaced on its own.
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @return bool
+         */
+        public static function is_sent_invoice_kept( $document ) {
+            if ( !$document instanceof WC_Abstract_Order || '' === (string) $document->get_meta( '_ogpsr_a4_sent' ) ) {
+                return false;
+            }
+            /**
+             * Filters whether an A4 invoice the customer received stays as it is when the order or the settings change.
+             *
+             * @param bool              $keep     Default true.
+             * @param WC_Abstract_Order $document Order or refund.
+             */
+            return (bool) apply_filters( 'ogpsr_keep_sent_invoice', true, $document );
+        }
+
+        /**
+         * Records that the customer received the A4 invoice (e-mailed or downloaded).
+         *
+         * @param int $document_id Order or refund ID.
+         */
+        public static function mark_sent( $document_id ) {
+            $document = wc_get_order( $document_id );
+            if ( $document instanceof WC_Abstract_Order && '' === (string) $document->get_meta( '_ogpsr_a4_sent' ) ) {
+                $document->update_meta_data( '_ogpsr_a4_sent', (string) time() );
+                $document->save_meta_data();
+            }
+        }
+
+        /**
+         * The existing file of a document that is not rendered again: personal data was erased from the order, or the
+         * customer already received the invoice ("Regenerate" in the order box replaces such an invoice).
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @param string                  $format   a4, thermal or packaging.
+         * @return string File path, empty when the document may be rendered.
+         */
+        private static function get_kept_file( $document, $format ) {
+            if ( self::$is_preview || !$document instanceof WC_Abstract_Order ) {
+                return '';
+            }
+            if ( !self::is_personal_data_erased( $document ) && ('a4' !== $format || !self::is_sent_invoice_kept( $document )) ) {
+                return '';
+            }
+            return self::locate_recorded_file( (string) $document->get_meta( (string) OG_PSR_Document_Registry::get_meta_key( $format ) ), $format );
+        }
+
+        /**
+         * Signature of what a document prints: the order's data, then the settings that its file name does not cover.
+         * Refunds and the order status are left out, because neither changes a document that was already made.
+         *
+         * @param WC_Abstract_Order $document Order or refund.
+         * @return string Two hashes separated by a dash.
+         */
+        public static function get_content_signature( $document ) {
+            $number = static fn( $value ) => (string) round( (float) $value, 6 );
+            $items = array();
+            foreach ( $document->get_items( array(
+                'line_item',
+                'fee',
+                'shipping',
+                'coupon'
+            ) ) as $item ) {
+                $row = array($item->get_type(), $item->get_name(), $number( $item->get_quantity() ));
+                foreach ( array('get_subtotal', 'get_total', 'get_total_tax') as $getter ) {
+                    $row[] = ( is_callable( array($item, $getter) ) ? $number( $item->{$getter}() ) : '' );
+                }
+                foreach ( $item->get_meta_data() as $meta ) {
+                    if ( 0 !== strpos( (string) $meta->key, '_' ) && is_scalar( $meta->value ) ) {
+                        $row[] = $meta->key . '=' . $meta->value;
+                    }
+                }
+                $items[] = $row;
+            }
+            $order = array(
+                $items,
+                $number( $document->get_total() ),
+                $number( $document->get_total_tax() ),
+                $document->get_currency()
+            );
+            $order[] = ( $document->get_date_created() ? $document->get_date_created()->getTimestamp() : 0 );
+            $order[] = (string) $document->get_meta( '_ogpsr_due_date' );
+            $order[] = (string) $document->get_meta( '_ogpsr_payment_terms' );
+            if ( $document instanceof WC_Order ) {
+                $order[] = $document->get_order_number();
+                $order[] = $document->get_address( 'billing' );
+                $order[] = $document->get_address( 'shipping' );
+                $order[] = $document->get_payment_method_title();
+                $order[] = $document->get_customer_note();
+            }
+            $settings = array(self::get_current_store_country());
+            foreach ( array(
+                'ogpsr_accent_color',
+                'ogpsr_font_color',
+                'ogpsr_thermal_accent_color',
+                'ogpsr_thermal_font_family',
+                'ogpsr_a4_show_payment_terms',
+                'ogpsr_a4_payment_terms_format',
+                'ogpsr_business_address_2',
+                'ogpsr_business_state',
+                'ogpsr_vat_number'
+            ) as $key ) {
+                $settings[] = (string) OG_PSR_Settings::get( $key, '' );
+            }
+            return md5( (string) wp_json_encode( $order ) ) . '-' . md5( (string) wp_json_encode( $settings ) );
+        }
+
+        /**
+         * Whether the order or the settings changed since the document was made. A document from before this was recorded
+         * counts as unchanged: "Regenerate" in the order box renews it.
+         *
+         * @param WC_Abstract_Order|false $document   Order or refund.
+         * @param string                  $format     a4, thermal or packaging.
+         * @param bool                    $order_only Compare the order's data only, not the settings.
+         * @return bool
+         */
+        public static function has_content_changed( $document, $format, $order_only = false ) {
+            $made_from = ( $document instanceof WC_Abstract_Order ? (string) $document->get_meta( '_ogpsr_' . $format . '_content_sig' ) : '' );
+            if ( '' === $made_from ) {
+                return false;
+            }
+            $current = self::get_content_signature( $document );
+            return ( $order_only ? strtok( $current, '-' ) !== strtok( $made_from, '-' ) : $current !== $made_from );
+        }
+
+        /**
+         * Whether an existing document should be made again because its order or the settings changed. Runs on every
+         * order save, so it only reads what the order records: nothing is fetched, generated or stored here.
+         *
+         * @param WC_Abstract_Order|false $document Order or refund.
+         * @param string                  $format   a4, thermal or packaging.
+         * @return bool
+         */
+        public static function needs_refresh( $document, $format ) {
+            return self::has_content_changed( $document, $format ) && '' !== self::locate_recorded_file( (string) $document->get_meta( (string) OG_PSR_Document_Registry::get_meta_key( $format ) ), $format ) && ('a4' !== $format || !self::is_document_locked( $document )) && '' === self::get_kept_file( $document, $format );
+        }
+
+        /**
+         * Message shown when ogpsr_allow_document_generation refused a document.
+         *
+         * @return string
+         */
+        public static function get_generation_blocked_message() {
+            return (string) apply_filters( 'ogpsr_document_generation_blocked_message', __( 'Documents cannot be generated for this order on this site.', 'semiauto-invoicing' ) );
+        }
+
+        /**
          * Force regenerate A4 invoice (ignores cache)
          *
          * @param int $order_id WooCommerce Order ID
          * @return string|null Absolute file path or null on failure
          */
         public function force_regenerate_a4( $order_id ) {
+            if ( !self::is_generation_allowed( $order_id, 'a4' ) ) {
+                return null;
+            }
             $fs = $this->init_filesystem();
             $order = wc_get_order( $order_id );
             // An issued (locked) document is never re-rendered; the issued file is returned unchanged.
             $issued_file = ( $order ? $this->get_issued_file( $order, '_ogpsr_a4_path' ) : '' );
             if ( '' !== $issued_file ) {
                 return $issued_file;
+            }
+            $kept = ( self::is_personal_data_erased( $order ) ? self::get_kept_file( $order, 'a4' ) : '' );
+            if ( '' !== $kept ) {
+                return $kept;
             }
             $upload_root = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_upload_root() : wp_normalize_path( wp_upload_dir()['basedir'] . '/semiauto-invoicing' ) );
             $dir = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_document_root( 'invoice' ) : wp_normalize_path( $upload_root . '/invoices/pdf' ) );
@@ -364,6 +654,8 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 );
                 // Clear metadata to ensure fresh generation storage
                 $order->delete_meta_data( '_ogpsr_a4_path' );
+                // The new version has not reached the customer yet.
+                $order->delete_meta_data( '_ogpsr_a4_sent' );
                 $order->save();
             }
             // Generate new one, ignoring any cached file for the current settings
@@ -382,6 +674,10 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
          * @return string|null Absolute file path or null on failure
          */
         public function force_regenerate_packaging( $order_id ) {
+            $kept = ( self::is_personal_data_erased( wc_get_order( $order_id ) ) ? self::get_kept_file( wc_get_order( $order_id ), 'packaging' ) : '' );
+            if ( '' !== $kept ) {
+                return $kept;
+            }
             $fs = $this->init_filesystem();
             // Delete the packaging slip recorded on the order (targeted: no directory listing)
             $dir = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_document_root( 'packaging_slip' ) : wp_normalize_path( wp_upload_dir()['basedir'] . '/semiauto-invoicing/packaging-slips' ) );
@@ -637,18 +933,81 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
         }
 
         /**
+         * Announces a document that could not be generated. Previews are not reported.
+         *
+         * @param int    $document_id Order or refund ID.
+         * @param string $format      Document format, e.g. thermal, a4 or packaging.
+         * @param string $reason      Reason.
+         */
+        public static function report_failure( $document_id, $format, $reason ) {
+            if ( self::$is_preview ) {
+                return;
+            }
+            /**
+             * Fires when a document of an order could not be generated.
+             *
+             * @param int    $document_id Order or refund ID.
+             * @param string $format      Document format.
+             * @param string $reason      Reason.
+             */
+            do_action(
+                'ogpsr_document_generation_failed',
+                (int) $document_id,
+                sanitize_key( (string) $format ),
+                (string) $reason
+            );
+        }
+
+        /**
+         * Announces a newly generated document. Previews are not reported.
+         *
+         * @param int    $document_id Order or refund ID.
+         * @param string $format      Document format, e.g. thermal, a4 or packaging.
+         */
+        public static function report_success( $document_id, $format ) {
+            if ( self::$is_preview ) {
+                return;
+            }
+            /**
+             * Fires when a document of an order was generated and saved.
+             *
+             * @param int    $document_id Order or refund ID.
+             * @param string $format      Document format.
+             */
+            do_action( 'ogpsr_document_generated', (int) $document_id, sanitize_key( (string) $format ) );
+        }
+
+        /**
+         * Format an A4 document is reported under: another document of the same order has its own.
+         *
+         * @param string $variant A4 variant, '' for the order's own document.
+         * @return string
+         */
+        private static function get_problem_format( $variant ) {
+            return ( '' === $variant ? 'a4' : 'a4_' . $variant );
+        }
+
+        /**
          * Generate thermal receipt PDF
          *
          * @param int $order_id WooCommerce Order ID
          * @return string|null Absolute file path or null on failure
          */
         public function generate_thermal( $order_id, $invoice_number = '' ) {
+            if ( !self::is_generation_allowed( $order_id, 'thermal' ) ) {
+                return null;
+            }
+            $kept = self::get_kept_file( wc_get_order( $order_id ), 'thermal' );
+            if ( '' !== $kept ) {
+                return $kept;
+            }
             $dir = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_document_root( 'thermal_receipt' ) : wp_normalize_path( wp_upload_dir()['basedir'] . '/semiauto-invoicing/thermal-receipts' ) );
             // Fail closed before cached PDFs can be returned or new files generated.
             if ( !class_exists( 'OG_PSR_Security' ) || !OG_PSR_Security::ensure_directory_security( $dir ) ) {
                 if ( class_exists( 'OG_PSR_Logger' ) ) {
                     OG_PSR_Logger::error( 'Storage protection could not be verified; PDF generation was stopped.', $order_id );
                 }
+                self::report_failure( $order_id, 'thermal', __( 'The document folder on the server could not be protected, so no document was saved in it.', 'semiauto-invoicing' ) );
                 return null;
             }
             // Compute centralized settings hash for cache-busting (PHASE2-CACHE-001)
@@ -656,7 +1015,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             $file = $dir . '/thermal-' . $order_id . '-' . $settings_hash . '.pdf';
             $fs = $this->init_filesystem();
             // Check if file exists using WP_Filesystem (skipped while force-regenerating)
-            if ( !$this->bypass_cache && $fs && $fs->exists( $file ) ) {
+            if ( !$this->bypass_cache && $fs && $fs->exists( $file ) && self::is_file_of_order( wc_get_order( $order_id ), 'thermal', $file ) && !self::has_content_changed( wc_get_order( $order_id ), 'thermal' ) ) {
                 return $file;
             }
             // Ensure thermal subdirectory exists
@@ -685,6 +1044,13 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 $doc = OG_PSR_Document_Data_Engine::build_document_context( $order, 'thermal_receipt', (string) $paper_width_mm . 'mm' );
             }
             $fs = $this->init_filesystem();
+            if ( !class_exists( 'OG_PSR_Template_Registry' ) ) {
+                // The document template registry is required to render; stop cleanly instead of a fatal error.
+                remove_filter( 'woocommerce_currency_symbol', array($this, 'filter_currency_symbol'), 999 );
+                OG_PSR_Logger::error( 'Document template registry is not loaded; PDF generation was stopped.', $order_id );
+                self::report_failure( $order_id, 'thermal', __( 'The document template is not available.', 'semiauto-invoicing' ) );
+                return null;
+            }
             ob_start();
             $template_path = OG_PSR_Template_Registry::get_template_path();
             if ( $fs && $fs->exists( $template_path ) ) {
@@ -694,7 +1060,9 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             }
             $html = ob_get_clean();
             // Strip TranslatePress-specific tags (#!trpst# and #!trpen#) to ensure clean HTML for PDF rendering.
-            $html = preg_replace( '/#\\!trpst#.*?#\\!trpen#/s', '', $html );
+            $ogpsr_stripped = preg_replace( '/#\\!trpst#.*?#\\!trpen#/s', '', (string) $html );
+            // preg_replace() returns null on a PCRE limit error: keep the unstripped HTML instead of an empty document.
+            $html = ( null !== $ogpsr_stripped ? $ogpsr_stripped : (string) $html );
             $options = $this->get_dompdf_options( 72 );
             $dompdf = new Dompdf($options);
             $height_mm = 500;
@@ -706,7 +1074,9 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             ), 'portrait' );
             try {
                 // Minify HTML whitespace to optimize Dompdf FrameTree memory usage
-                $html = preg_replace( '/>[ \\t]*[\\r\\n]\\s*</', '><', trim( $html ) );
+                $ogpsr_minified = preg_replace( '/>[ \\t]*[\\r\\n]\\s*</', '><', trim( $html ) );
+                // Keep the unminified HTML when preg_replace() fails (returns null).
+                $html = ( null !== $ogpsr_minified ? $ogpsr_minified : trim( $html ) );
                 $dompdf->loadHtml( $html );
                 if ( is_array( $doc ) && class_exists( 'OG_PSR_Template_Registry' ) ) {
                     $dynamic_rules = OG_PSR_Template_Registry::compile_document_rules( $doc, $html );
@@ -726,14 +1096,17 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 );
                 if ( !$written ) {
                     OG_PSR_Logger::error( 'Failed to write Thermal Receipt to disk.', $order_id );
+                    self::report_failure( $order_id, 'thermal', __( 'The file could not be saved on the server. Check the free disk space and the permissions of the uploads folder.', 'semiauto-invoicing' ) );
                     return null;
                 }
                 // Save the generated file path to order meta for caching
                 $order->update_meta_data( '_ogpsr_thermal_path', $file );
+                $order->update_meta_data( '_ogpsr_thermal_content_sig', self::get_content_signature( $order ) );
                 self::stamp_order_store_identity( $order );
                 $order->save();
-            } catch ( Exception $e ) {
+            } catch ( \Throwable $e ) {
                 OG_PSR_Logger::error( 'Failed to generate Thermal Receipt: ' . $e->getMessage(), $order_id );
+                self::report_failure( $order_id, 'thermal', $e->getMessage() );
                 return null;
             } finally {
                 // Always remove the currency filter and free memory resources
@@ -742,6 +1115,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                     unset($dompdf);
                 }
             }
+            self::report_success( $order_id, 'thermal' );
             if ( 'yes' === OG_PSR_Settings::get( 'ogpsr_enable_activity_logging', 'no' ) ) {
                 /* translators: %s: Order ID */
                 OG_PSR_Logger::info( sprintf( __( 'Thermal Receipt successfully generated for Order #%s', 'semiauto-invoicing' ), $order_id ) );
@@ -761,6 +1135,9 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             if ( !$order ) {
                 return null;
             }
+            if ( !self::is_generation_allowed( $order, 'a4' ) ) {
+                return null;
+            }
             $order_id = $order->get_id();
             /**
              * Filters the variant of the A4 document being generated for this order (another document of the same
@@ -775,6 +1152,11 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             $issued_file = ( '' === $variant ? $this->get_issued_file( $order, '_ogpsr_a4_path' ) : '' );
             if ( '' !== $issued_file ) {
                 return $issued_file;
+            }
+            // So is one the customer already received, and one of an order whose personal data was erased.
+            $kept = ( '' === $variant ? self::get_kept_file( $order, 'a4' ) : '' );
+            if ( '' !== $kept ) {
+                return $kept;
             }
             /**
              * Filters whether the order's own A4 invoice is withheld because another document invoices the order (for
@@ -795,6 +1177,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 if ( class_exists( 'OG_PSR_Logger' ) ) {
                     OG_PSR_Logger::error( 'Storage protection could not be verified; PDF generation was stopped.', $order_id );
                 }
+                self::report_failure( $order_id, self::get_problem_format( $variant ), __( 'The document folder on the server could not be protected, so no document was saved in it.', 'semiauto-invoicing' ) );
                 return null;
             }
             if ( '' !== $variant ) {
@@ -805,7 +1188,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             $file = $dir . '/' . $file_prefix . $settings_hash . '.pdf';
             $fs = $this->init_filesystem();
             // Check if file exists using WP_Filesystem (skipped while force-regenerating)
-            if ( !$this->bypass_cache && $fs && $fs->exists( $file ) ) {
+            if ( !$this->bypass_cache && $fs && $fs->exists( $file ) && self::is_file_of_order( $order, 'a4', $file ) && ('' !== $variant || !self::has_content_changed( $order, 'a4' )) ) {
                 return $file;
             }
             // Ensure target directory and security files exist
@@ -832,6 +1215,13 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 $doc = OG_PSR_Document_Data_Engine::build_document_context( $order );
             }
             $fs = $this->init_filesystem();
+            if ( !class_exists( 'OG_PSR_Template_Registry' ) ) {
+                // The document template registry is required to render; stop cleanly instead of a fatal error.
+                remove_filter( 'woocommerce_currency_symbol', array($this, 'filter_currency_symbol'), 999 );
+                OG_PSR_Logger::error( 'Document template registry is not loaded; PDF generation was stopped.', $order_id );
+                self::report_failure( $order_id, self::get_problem_format( $variant ), __( 'The document template is not available.', 'semiauto-invoicing' ) );
+                return null;
+            }
             ob_start();
             // Resolve presentation template path via Template Registry
             $template_path = OG_PSR_Template_Registry::get_template_path();
@@ -842,13 +1232,17 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             }
             $html = ob_get_clean();
             // Strip TranslatePress-specific tags to prevent rendering artifacts in the final PDF.
-            $html = preg_replace( '/#\\!trpst#.*?#\\!trpen#/s', '', $html );
+            $ogpsr_stripped = preg_replace( '/#\\!trpst#.*?#\\!trpen#/s', '', (string) $html );
+            // preg_replace() returns null on a PCRE limit error: keep the unstripped HTML instead of an empty document.
+            $html = ( null !== $ogpsr_stripped ? $ogpsr_stripped : (string) $html );
             $options = $this->get_dompdf_options( 96 );
             $dompdf = new Dompdf($options);
             try {
                 $dompdf->setPaper( 'A4', 'portrait' );
                 // Minify HTML whitespace to optimize Dompdf FrameTree memory usage
-                $html = preg_replace( '/>[ \\t]*[\\r\\n]\\s*</', '><', trim( $html ) );
+                $ogpsr_minified = preg_replace( '/>[ \\t]*[\\r\\n]\\s*</', '><', trim( $html ) );
+                // Keep the unminified HTML when preg_replace() fails (returns null).
+                $html = ( null !== $ogpsr_minified ? $ogpsr_minified : trim( $html ) );
                 $dompdf->loadHtml( $html );
                 if ( is_array( $doc ) && class_exists( 'OG_PSR_Template_Registry' ) ) {
                     $dynamic_rules = OG_PSR_Template_Registry::compile_document_rules( $doc, $html );
@@ -884,18 +1278,22 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 );
                 if ( !$written ) {
                     OG_PSR_Logger::error( 'Failed to write A4 Invoice to disk.', $order_id );
+                    self::report_failure( $order_id, self::get_problem_format( $variant ), __( 'The file could not be saved on the server. Check the free disk space and the permissions of the uploads folder.', 'semiauto-invoicing' ) );
                     return null;
                 }
                 if ( '' !== $variant ) {
                     // A variant is recorded by the caller (its own document); the order's A4 record stays as it is.
+                    self::report_success( $order_id, self::get_problem_format( $variant ) );
                     return $file;
                 }
                 // Save the generated file path to order meta for caching
                 $order->update_meta_data( '_ogpsr_a4_path', $file );
+                $order->update_meta_data( '_ogpsr_a4_content_sig', self::get_content_signature( $order ) );
                 self::stamp_order_store_identity( $order );
                 $order->save();
             } catch ( \Throwable $e ) {
-                OG_PSR_Logger::error( 'Failed to generate A4 Invoice: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine(), $order_id );
+                OG_PSR_Logger::error( 'Failed to generate A4 Invoice: ' . $e->getMessage(), $order_id );
+                self::report_failure( $order_id, self::get_problem_format( $variant ), $e->getMessage() );
                 return null;
             } finally {
                 // Always remove the currency filter and free memory resources
@@ -904,6 +1302,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                     unset($dompdf);
                 }
             }
+            self::report_success( $order_id, self::get_problem_format( $variant ) );
             if ( 'yes' === OG_PSR_Settings::get( 'ogpsr_enable_activity_logging', 'no' ) ) {
                 /* translators: %s: Order ID */
                 OG_PSR_Logger::info( sprintf( __( 'A4 Invoice successfully generated for Order #%s', 'semiauto-invoicing' ), $order_id ) );
@@ -918,12 +1317,20 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
          * @return string|null Absolute file path or null on failure
          */
         public function generate_packaging( $order_id, $invoice_number = '' ) {
+            if ( !self::is_generation_allowed( $order_id, 'packaging' ) ) {
+                return null;
+            }
+            $kept = self::get_kept_file( wc_get_order( $order_id ), 'packaging' );
+            if ( '' !== $kept ) {
+                return $kept;
+            }
             $dir = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_document_root( 'packaging_slip' ) : wp_normalize_path( wp_upload_dir()['basedir'] . '/semiauto-invoicing/packaging-slips' ) );
             // Fail closed before cached PDFs can be returned or new files generated.
             if ( !class_exists( 'OG_PSR_Security' ) || !OG_PSR_Security::ensure_directory_security( $dir ) ) {
                 if ( class_exists( 'OG_PSR_Logger' ) ) {
                     OG_PSR_Logger::error( 'Storage protection could not be verified; PDF generation was stopped.', $order_id );
                 }
+                self::report_failure( $order_id, 'packaging', __( 'The document folder on the server could not be protected, so no document was saved in it.', 'semiauto-invoicing' ) );
                 return null;
             }
             // Compute centralized settings hash for Packaging-specific settings (PHASE2-CACHE-001)
@@ -931,7 +1338,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             $file = $dir . '/packaging-' . $order_id . '-' . $settings_hash . '.pdf';
             $fs = $this->init_filesystem();
             // Check if file exists using WP_Filesystem (skipped while force-regenerating)
-            if ( !$this->bypass_cache && $fs && $fs->exists( $file ) ) {
+            if ( !$this->bypass_cache && $fs && $fs->exists( $file ) && self::is_file_of_order( wc_get_order( $order_id ), 'packaging', $file ) && !self::has_content_changed( wc_get_order( $order_id ), 'packaging' ) ) {
                 return $file;
             }
             // Ensure packaging subdirectory exists
@@ -959,6 +1366,13 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 $doc = OG_PSR_Document_Data_Engine::build_document_context( $order, 'packaging_slip', 'a4' );
             }
             $fs = $this->init_filesystem();
+            if ( !class_exists( 'OG_PSR_Template_Registry' ) ) {
+                // The document template registry is required to render; stop cleanly instead of a fatal error.
+                remove_filter( 'woocommerce_currency_symbol', array($this, 'filter_currency_symbol'), 999 );
+                OG_PSR_Logger::error( 'Document template registry is not loaded; PDF generation was stopped.', $order_id );
+                self::report_failure( $order_id, 'packaging', __( 'The document template is not available.', 'semiauto-invoicing' ) );
+                return null;
+            }
             ob_start();
             $template_path = OG_PSR_Template_Registry::get_template_path();
             if ( $fs && $fs->exists( $template_path ) ) {
@@ -968,13 +1382,17 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             }
             $html = ob_get_clean();
             // Strip TranslatePress-specific tags to prevent rendering artifacts in the final PDF.
-            $html = preg_replace( '/#\\!trpst#.*?#\\!trpen#/s', '', $html );
+            $ogpsr_stripped = preg_replace( '/#\\!trpst#.*?#\\!trpen#/s', '', (string) $html );
+            // preg_replace() returns null on a PCRE limit error: keep the unstripped HTML instead of an empty document.
+            $html = ( null !== $ogpsr_stripped ? $ogpsr_stripped : (string) $html );
             $options = $this->get_dompdf_options( 96 );
             $dompdf = new Dompdf($options);
             try {
                 $dompdf->setPaper( 'A4', 'portrait' );
                 // Minify HTML whitespace to optimize Dompdf FrameTree memory usage
-                $html = preg_replace( '/>[ \\t]*[\\r\\n]\\s*</', '><', trim( $html ) );
+                $ogpsr_minified = preg_replace( '/>[ \\t]*[\\r\\n]\\s*</', '><', trim( $html ) );
+                // Keep the unminified HTML when preg_replace() fails (returns null).
+                $html = ( null !== $ogpsr_minified ? $ogpsr_minified : trim( $html ) );
                 $dompdf->loadHtml( $html );
                 if ( is_array( $doc ) && class_exists( 'OG_PSR_Template_Registry' ) ) {
                     $dynamic_rules = OG_PSR_Template_Registry::compile_document_rules( $doc, $html );
@@ -1010,14 +1428,17 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 );
                 if ( !$written ) {
                     OG_PSR_Logger::error( 'Failed to write Packaging Slip to disk.', $order_id );
+                    self::report_failure( $order_id, 'packaging', __( 'The file could not be saved on the server. Check the free disk space and the permissions of the uploads folder.', 'semiauto-invoicing' ) );
                     return null;
                 }
                 // Save the generated file path to order meta for caching
                 $order->update_meta_data( '_ogpsr_packaging_path', $file );
+                $order->update_meta_data( '_ogpsr_packaging_content_sig', self::get_content_signature( $order ) );
                 self::stamp_order_store_identity( $order );
                 $order->save();
-            } catch ( Exception $e ) {
+            } catch ( \Throwable $e ) {
                 OG_PSR_Logger::error( 'Failed to generate Packaging Slip: ' . $e->getMessage(), $order_id );
+                self::report_failure( $order_id, 'packaging', $e->getMessage() );
                 return null;
             } finally {
                 // Always remove the currency filter and free memory resources
@@ -1026,6 +1447,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                     unset($dompdf);
                 }
             }
+            self::report_success( $order_id, 'packaging' );
             if ( 'yes' === OG_PSR_Settings::get( 'ogpsr_enable_activity_logging', 'no' ) ) {
                 /* translators: %s: Order ID */
                 OG_PSR_Logger::info( sprintf( __( 'Packaging Slip successfully generated for Order #%s', 'semiauto-invoicing' ), $order_id ) );

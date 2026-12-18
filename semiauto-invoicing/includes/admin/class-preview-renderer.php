@@ -144,8 +144,9 @@ class OG_PSR_Preview_Renderer {
                     $safe_val = array();
                 }
                 $live_settings[$clean_option] = $safe_val;
-                add_filter( 'pre_option_' . $clean_option, function ( $pre_val ) use($safe_val) {
-                    if ( '' === $safe_val || null === $safe_val ) {
+                add_filter( 'pre_option_' . $clean_option, function ( $pre_val ) use($safe_val, $live_val) {
+                    // A field the shop emptied is previewed empty; a rejected value falls back to the saved one.
+                    if ( '' === $safe_val && '' !== $live_val || null === $safe_val ) {
                         return false;
                     }
                     return $safe_val;
@@ -218,7 +219,12 @@ class OG_PSR_Preview_Renderer {
                 $html = str_replace( '</body>', $demo_notice . '</body>', $html );
             }
             if ( ob_get_level() > 0 ) {
-                ob_end_clean();
+                // Stray output (notices, warnings) would break the JSON response, so it is discarded; with WP_DEBUG on it
+                // is logged first so real errors are not hidden.
+                $ogpsr_stray_output = (string) ob_get_clean();
+                if ( '' !== trim( $ogpsr_stray_output ) && defined( 'WP_DEBUG' ) && WP_DEBUG && class_exists( 'OG_PSR_Logger' ) ) {
+                    OG_PSR_Logger::error( 'Preview: unexpected output discarded: ' . wp_strip_all_tags( substr( $ogpsr_stray_output, 0, 500 ) ) );
+                }
             }
             wp_send_json_success( array(
                 'html' => $html,

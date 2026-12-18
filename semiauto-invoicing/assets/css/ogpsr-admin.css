@@ -1785,3 +1785,20 @@ table.form-table tr:has(.ogpsr-compact-showcase-banner) td {
 .ogpsr-btn-remove-logo.ogpsr-hide {
     display: none !important;
 }
+/* Accessibility: visible keyboard focus on the settings section tabs. */
+.ogpsr-section-tab:focus-visible {
+    outline: 2px solid #2271b1;
+    outline-offset: 2px;
+}
+
+/* Accessibility: no looping or entrance animations for users who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    .ogpsr-required-error,
+    .ogpsr-preview-loader .dashicons,
+    .ogpsr-preview-loader .dashicons-update,
+    .ogpsr-modal-backdrop,
+    .ogpsr-sync-modal {
+        animation: none !important;
+        -webkit-animation: none !important;
+    }
+}

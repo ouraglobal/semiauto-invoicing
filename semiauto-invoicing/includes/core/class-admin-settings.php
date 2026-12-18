@@ -120,6 +120,13 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
                 10,
                 3
             );
+            add_filter(
+                'woocommerce_admin_settings_sanitize_option_ogpsr_a4_automation',
+                array('OG_PSR_Settings_Helpers', 'save_a4_automation'),
+                10,
+                3
+            );
+            add_filter( 'woocommerce_admin_settings_sanitize_option_ogpsr_receipt_formats', array('OG_PSR_Settings_Helpers', 'add_a4_format') );
             add_action( 'woocommerce_admin_field_ogpsr_image_upload', array('OG_PSR_Settings_Renderers', 'render_image_upload_field') );
             add_action( 'woocommerce_admin_field_ogpsr_system_status', array('OG_PSR_Settings_Renderers', 'render_system_status_field') );
             add_action( 'woocommerce_admin_field_ogpsr_compliance_disclaimer', array('OG_PSR_Settings_Renderers', 'render_compliance_disclaimer_field') );
@@ -129,6 +136,7 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
             add_action( 'admin_post_ogpsr_view_receipt', array(__CLASS__, 'view_receipt_handler') );
             add_action( 'wp_ajax_ogpsr_sync_woo_details', array('OG_PSR_Settings_AJAX', 'sync_woo_details_ajax') );
             add_action( 'wp_ajax_ogpsr_purge_cache_ajax', array('OG_PSR_Settings_AJAX', 'purge_cache_ajax') );
+            add_action( 'wp_ajax_ogpsr_test_storage_protection', array('OG_PSR_Settings_AJAX', 'test_storage_protection_ajax') );
             add_action( 'wp_ajax_ogpsr_ajax_save_settings', array('OG_PSR_Settings_AJAX', 'ajax_save_settings') );
             add_action( 'wp_ajax_ogpsr_regenerate_file', array('OG_PSR_Settings_AJAX', 'regenerate_file_ajax') );
         }
@@ -157,7 +165,7 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
                 $is_active = $slug === $active;
                 $css_class = ( $is_active ? 'ogpsr-section-tab ogpsr-section-tab--active' : 'ogpsr-section-tab' );
                 echo '<a href="' . esc_url( $url ) . '" class="' . esc_attr( $css_class ) . '"' . (( $is_active ? ' aria-current="page"' : '' )) . '>';
-                echo '  <span class="dashicons ' . esc_attr( $tab['icon'] ) . '"></span>';
+                echo '  <span class="dashicons ' . esc_attr( $tab['icon'] ) . '" aria-hidden="true"></span>';
                 echo '  ' . esc_html( $tab['label'] );
                 // Optional count badge of a sub-tab (e.g. open e-invoicing issues on Status & Diagnostics).
                 $badge = (string) apply_filters( 'ogpsr_section_tab_badge', '', $slug );
@@ -454,7 +462,9 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
             $is_settings = isset( $screen->id ) && false !== strpos( $screen->id, 'wc-settings' ) && 'pdf_smart_receipts' === $tab;
             $post_type = ( !empty( $screen->post_type ) ? $screen->post_type : '' );
             $is_order = in_array( $post_type, array('shop_order', 'shop_order_refund'), true ) || isset( $screen->id ) && (false !== strpos( $screen->id, 'wc-orders' ) || false !== strpos( $screen->id, 'shop_order' ) || 'edit-shop_order' === $screen->id);
-            if ( !$is_settings && !$is_order && 'widgets' !== $screen->id ) {
+            // Plugin assets load only on its settings and order screens (the plugin registers no widget, so the Widgets
+            // screen is not included).
+            if ( !$is_settings && !$is_order ) {
                 return;
             }
             wp_enqueue_media();
@@ -483,34 +493,53 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
                 'ajax_save_nonce' => wp_create_nonce( 'ogpsr_ajax_save_nonce' ),
                 'regen_nonce'     => wp_create_nonce( 'ogpsr_regenerate_file' ),
                 'purge_nonce'     => wp_create_nonce( 'ogpsr_purge_cache_nonce' ),
+                'storage_nonce'   => wp_create_nonce( 'ogpsr_storage_test_nonce' ),
                 'sync_nonce'      => wp_create_nonce( 'ogpsr_sync_nonce' ),
                 'debug'           => defined( 'WP_DEBUG' ) && WP_DEBUG,
                 'strings'         => array(
-                    'regenerating'             => __( 'Regenerating...', 'semiauto-invoicing' ),
-                    'regenerate'               => __( 'Regenerate', 'semiauto-invoicing' ),
-                    'saving'                   => __( 'Saving...', 'semiauto-invoicing' ),
-                    'save'                     => __( 'Save', 'semiauto-invoicing' ),
-                    'saved'                    => __( 'Settings saved successfully!', 'semiauto-invoicing' ),
-                    'error'                    => __( 'Error occurred', 'semiauto-invoicing' ),
-                    'active'                   => __( 'Active', 'semiauto-invoicing' ),
-                    'syncing'                  => __( 'Syncing...', 'semiauto-invoicing' ),
-                    'sync'                     => __( 'Sync from WooCommerce', 'semiauto-invoicing' ),
-                    'synced'                   => __( 'Settings synchronized with WooCommerce!', 'semiauto-invoicing' ),
-                    'server_error'             => __( 'A server error occurred. Please refresh and try again.', 'semiauto-invoicing' ),
-                    'confirm_purge'            => __( 'Are you sure you want to purge the "Turbo-Burst" cache? This will force a fresh generation of all document styles and logos.', 'semiauto-invoicing' ),
-                    'confirm_purge_short'      => __( 'Are you sure you want to purge the cache?', 'semiauto-invoicing' ),
-                    'mandatory_fields_missing' => __( 'Missing mandatory compliance fields. Please check the highlighted inputs and ensure all jurisdictional requirements are met before saving.', 'semiauto-invoicing' ),
-                    'choose_image'             => __( 'Choose Image', 'semiauto-invoicing' ),
-                    'autofilled'               => __( 'Settings synchronized with WooCommerce!', 'semiauto-invoicing' ),
-                    'new_fee'                  => __( 'Processing Fee', 'semiauto-invoicing' ),
-                    'deleting'                 => __( 'Deleting...', 'semiauto-invoicing' ),
-                    'delete'                   => __( 'Delete', 'semiauto-invoicing' ),
-                    'confirm_delete'           => __( 'Are you sure you want to delete this receipt file?', 'semiauto-invoicing' ),
-                    'generated'                => __( 'Status: Generated', 'semiauto-invoicing' ),
-                    'download'                 => __( 'Download', 'semiauto-invoicing' ),
-                    'preview_failed'           => __( 'Preview Failed', 'semiauto-invoicing' ),
-                    'preview_unknown_error'    => __( 'Unknown Preview Error', 'semiauto-invoicing' ),
-                    'preview_network_error'    => $preview_network_error,
+                    'regenerating'               => __( 'Regenerating...', 'semiauto-invoicing' ),
+                    'generate'                   => __( 'Generate', 'semiauto-invoicing' ),
+                    'regenerate'                 => __( 'Regenerate', 'semiauto-invoicing' ),
+                    'saving'                     => __( 'Saving...', 'semiauto-invoicing' ),
+                    'save'                       => __( 'Save', 'semiauto-invoicing' ),
+                    'saved'                      => __( 'Settings saved successfully!', 'semiauto-invoicing' ),
+                    'error'                      => __( 'Error occurred', 'semiauto-invoicing' ),
+                    'active'                     => __( 'Active', 'semiauto-invoicing' ),
+                    'syncing'                    => __( 'Syncing...', 'semiauto-invoicing' ),
+                    'sync'                       => __( 'Sync from WooCommerce', 'semiauto-invoicing' ),
+                    'synced'                     => __( 'Settings synchronized with WooCommerce!', 'semiauto-invoicing' ),
+                    'server_error'               => __( 'A server error occurred. Please refresh and try again.', 'semiauto-invoicing' ),
+                    'confirm_purge'              => __( 'Purge the cache? The logo is read again for the next document. Existing documents stay as they are; use "Regenerate" on an order to renew one.', 'semiauto-invoicing' ),
+                    'confirm_purge_short'        => __( 'Purge the cache?', 'semiauto-invoicing' ),
+                    'mandatory_fields_missing'   => __( 'Missing mandatory compliance fields. Please check the highlighted inputs and ensure all jurisdictional requirements are met before saving.', 'semiauto-invoicing' ),
+                    'choose_image'               => __( 'Choose Image', 'semiauto-invoicing' ),
+                    'autofilled'                 => __( 'Settings synchronized with WooCommerce!', 'semiauto-invoicing' ),
+                    'new_fee'                    => __( 'Processing Fee', 'semiauto-invoicing' ),
+                    'deleting'                   => __( 'Deleting...', 'semiauto-invoicing' ),
+                    'delete'                     => __( 'Delete', 'semiauto-invoicing' ),
+                    'confirm_delete'             => __( 'Are you sure you want to delete this receipt file?', 'semiauto-invoicing' ),
+                    'generated'                  => __( 'Status: Generated', 'semiauto-invoicing' ),
+                    'download'                   => __( 'Download', 'semiauto-invoicing' ),
+                    'preview_failed'             => __( 'Preview Failed', 'semiauto-invoicing' ),
+                    'preview_unknown_error'      => __( 'Unknown Preview Error', 'semiauto-invoicing' ),
+                    'preview_network_error'      => $preview_network_error,
+                    'sync_business_name'         => __( 'Business Name', 'semiauto-invoicing' ),
+                    'sync_business_address'      => __( 'Business Address', 'semiauto-invoicing' ),
+                    'sync_city_postcode'         => __( 'City & Postal Code', 'semiauto-invoicing' ),
+                    'sync_business_contact'      => __( 'Store Contact Details', 'semiauto-invoicing' ),
+                    'sync_supplier_country'      => __( 'Store Base Country', 'semiauto-invoicing' ),
+                    'sync_empty_title'           => __( 'No store details found in WooCommerce settings.', 'semiauto-invoicing' ),
+                    'sync_empty_desc'            => __( 'Please configure your store address under WooCommerce > Settings > General, then try syncing again.', 'semiauto-invoicing' ),
+                    'sync_title'                 => __( 'Sync Store Details from WooCommerce', 'semiauto-invoicing' ),
+                    'sync_subtitle'              => __( 'Select which business details to import from your store settings into your receipts:', 'semiauto-invoicing' ),
+                    'close'                      => __( 'Close', 'semiauto-invoicing' ),
+                    'select_all'                 => __( 'Select All', 'semiauto-invoicing' ),
+                    'cancel'                     => __( 'Cancel', 'semiauto-invoicing' ),
+                    'apply_sync'                 => __( 'Apply Sync', 'semiauto-invoicing' ),
+                    'sync_fetch_error'           => __( 'Error fetching WooCommerce details.', 'semiauto-invoicing' ),
+                    'server_communication_error' => __( 'Server communication error.', 'semiauto-invoicing' ),
+                    'purge_error'                => __( 'Error purging cache.', 'semiauto-invoicing' ),
+                    'storage_testing'            => __( 'Testing…', 'semiauto-invoicing' ),
                 ),
                 'base_country'    => (function () {
                     $country = ( WC()->countries ? WC()->countries->get_base_country() : get_option( 'woocommerce_default_country', 'AE' ) );

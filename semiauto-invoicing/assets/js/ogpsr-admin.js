@@ -8,6 +8,13 @@
 (function ($) {
     'use strict';
 
+    // Translated admin text from wp_localize_script (ogpsr_admin_data.strings); the English fallback is used only
+    // when the localized data is missing.
+    function ogpsrStr(key, fallback) {
+        var data = window.ogpsr_admin_data;
+        return (data && data.strings && data.strings[key]) ? data.strings[key] : fallback;
+    }
+
     function getAjaxUrl() {
         return (typeof window.ajaxurl !== 'undefined' && window.ajaxurl)
             ? window.ajaxurl
@@ -57,6 +64,7 @@
             if ($btn.hasClass('disabled')) return;
 
             var strings = (typeof ogpsr_admin_data !== 'undefined' && ogpsr_admin_data.strings) ? ogpsr_admin_data.strings : {};
+            var originalText = $.trim($btn.text());
             $btn.addClass('disabled').text(strings.regenerating || 'Regenerating...');
             $status.text('').removeClass('success error');
             $spinner.addClass('is-active');
@@ -73,7 +81,7 @@
             }, function (response) {
                 if (response.success) {
                     $status.text(response.data.message || ogpsr_admin_data.strings.saved).addClass('success');
-                    $btn.removeClass('disabled').text(ogpsr_admin_data.strings.regenerate);
+                    $btn.removeClass('disabled').text(originalText === ogpsrStr('generate', 'Generate') ? ogpsrStr('regenerate', 'Regenerate') : originalText);
                     $spinner.removeClass('is-active');
 
                     $dot.removeClass('missing').addClass('success');
@@ -113,13 +121,13 @@
                 } else {
                     var errorMsg = (response.data && response.data.message) ? response.data.message : ogpsr_admin_data.strings.error;
                     $status.text(errorMsg).addClass('error');
-                    $btn.removeClass('disabled').text(ogpsr_admin_data.strings.regenerate);
+                    $btn.removeClass('disabled').text(originalText);
                     $spinner.removeClass('is-active');
                 }
             }).fail(function () {
                 var errorMsg = ogpsr_admin_data.strings.server_error || 'A server error occurred.';
                 $status.text(errorMsg).addClass('error');
-                $btn.removeClass('disabled').text(ogpsr_admin_data.strings.regenerate);
+                $btn.removeClass('disabled').text(originalText);
                 $spinner.removeClass('is-active');
             });
         });
@@ -197,18 +205,18 @@
 
                     // 1. Business Name
                     if (data.business_name) {
-                        addSyncItemCard('business_name', 'Business Name', data.business_name);
+                        addSyncItemCard('business_name', ogpsrStr('sync_business_name', 'Business Name'), data.business_name);
                     }
 
                     // 2. Business Address (Street Only)
                     if (data.business_address) {
-                        addSyncItemCard('business_address', 'Business Address', data.business_address);
+                        addSyncItemCard('business_address', ogpsrStr('sync_business_address', 'Business Address'), data.business_address);
                     }
 
                     // 3. City & Postcode
                     if (data.business_city || data.business_postcode) {
                         var cityPostcodeDisplay = [data.business_city, data.business_postcode].filter(Boolean).join(', ');
-                        addSyncItemCard('city_postcode', 'City & Postal Code', cityPostcodeDisplay, {
+                        addSyncItemCard('city_postcode', ogpsrStr('sync_city_postcode', 'City & Postal Code'), cityPostcodeDisplay, {
                             'data-city': data.business_city || '',
                             'data-postcode': data.business_postcode || ''
                         });
@@ -216,50 +224,53 @@
 
                     // 4. Contact Details
                     if (data.business_contact) {
-                        addSyncItemCard('business_contact', 'Store Contact Details', data.business_contact);
+                        addSyncItemCard('business_contact', ogpsrStr('sync_business_contact', 'Store Contact Details'), data.business_contact);
                     }
 
                     // 5. Store Country
                     if (data.supplier_country) {
-                        addSyncItemCard('supplier_country', 'Store Base Country', data.supplier_country);
+                        addSyncItemCard('supplier_country', ogpsrStr('sync_supplier_country', 'Store Base Country'), data.supplier_country);
                     }
 
                     if (itemCount === 0) {
                         var $empty = $('<div>').addClass('ogpsr-sync-empty-state')
                             .append($('<p>').append($('<span>').addClass('dashicons dashicons-info')))
-                            .append($('<p>').append($('<strong>').text('No store details found in WooCommerce settings.')))
-                            .append($('<p>').addClass('ogpsr-sync-empty-desc').text('Please configure your store address under WooCommerce > Settings > General, then try syncing again.'));
+                            .append($('<p>').append($('<strong>').text(ogpsrStr('sync_empty_title', 'No store details found in WooCommerce settings.'))))
+                            .append($('<p>').addClass('ogpsr-sync-empty-desc').text(ogpsrStr('sync_empty_desc', 'Please configure your store address under WooCommerce > Settings > General, then try syncing again.')));
                         $itemsList.append($empty);
                     }
 
                     var $modal = $('<div>').attr({ id: 'ogpsr-sync-modal-wrap', 'class': 'ogpsr-modal-backdrop' });
-                    var $dialog = $('<div>').addClass('ogpsr-modal-dialog ogpsr-sync-modal').attr({ role: 'dialog', 'aria-modal': 'true' });
+                    var $dialog = $('<div>').addClass('ogpsr-modal-dialog ogpsr-sync-modal').attr({ role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ogpsr-sync-modal-title' });
 
                     var $header = $('<div>').addClass('ogpsr-modal-header')
                         .append($('<div>').addClass('ogpsr-modal-header-icon').append($('<span>').addClass('dashicons dashicons-store')))
                         .append($('<div>').addClass('ogpsr-modal-header-text')
-                            .append($('<h3>').text('Sync Store Details from WooCommerce'))
-                            .append($('<p>').addClass('ogpsr-modal-subtitle').text('Select which business details to import from your store settings into your receipts:'))
+                            .append($('<h3>').attr('id', 'ogpsr-sync-modal-title').text(ogpsrStr('sync_title', 'Sync Store Details from WooCommerce')))
+                            .append($('<p>').addClass('ogpsr-modal-subtitle').text(ogpsrStr('sync_subtitle', 'Select which business details to import from your store settings into your receipts:')))
                         )
-                        .append($('<button>', { type: 'button', 'class': 'ogpsr-modal-close', 'aria-label': 'Close', text: '×' }));
+                        .append($('<button>', { type: 'button', 'class': 'ogpsr-modal-close', 'aria-label': ogpsrStr('close', 'Close'), text: '×' }));
 
                     var $body = $('<div>').addClass('ogpsr-modal-body')
                         .append($('<div>').addClass('ogpsr-sync-select-all-row')
-                            .append($('<label>').append($('<input>').attr({ type: 'checkbox', id: 'ogpsr-sync-select-all' }).prop('checked', true), ' ', $('<strong>').text('Select All')))
+                            .append($('<label>').append($('<input>').attr({ type: 'checkbox', id: 'ogpsr-sync-select-all' }).prop('checked', true), ' ', $('<strong>').text(ogpsrStr('select_all', 'Select All'))))
                         )
                         .append($itemsList);
 
                     var $footer = $('<div>').addClass('ogpsr-modal-footer')
-                        .append($('<button>').attr({ type: 'button', 'class': 'button button-secondary ogpsr-modal-cancel' }).text('Cancel'))
+                        .append($('<button>').attr({ type: 'button', 'class': 'button button-secondary ogpsr-modal-cancel' }).text(ogpsrStr('cancel', 'Cancel')))
                         .append($('<button>').attr({ type: 'button', 'class': 'button button-primary ogpsr-sync-confirm-btn' })
-                            .append($('<span>').addClass('dashicons dashicons-yes-alt ogpsr-v-middle'), ' ' + 'Apply Sync')
+                            .append($('<span>').addClass('dashicons dashicons-yes-alt ogpsr-v-middle'), ' ' + ogpsrStr('apply_sync', 'Apply Sync'))
                         );
 
                     $dialog.append($header, $body, $footer);
                     $modal.append($dialog);
                     $('body').append($modal);
+                    // Move focus into the dialog; it returns to the sync button when the dialog closes.
+                    $modal.data('ogpsrOpener', $btn);
+                    $dialog.find('input, button').filter(':visible').first().trigger('focus');
                 } else {
-                    var errorMsg = (response && response.data && response.data.message) ? response.data.message : 'Error fetching WooCommerce details.';
+                    var errorMsg = (response && response.data && response.data.message) ? response.data.message : ogpsrStr('sync_fetch_error', 'Error fetching WooCommerce details.');
                     $msg.empty().append($('<span>').addClass('ogpsr-sync-badge error').text('✖ ' + errorMsg)).show();
                     setTimeout(function () { $msg.fadeOut(500); }, 5000);
                 }
@@ -267,7 +278,7 @@
                 $btn.prop('disabled', false).removeClass('disabled').empty().append(originalNodes.clone());
                 var errText = (xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message)
                     ? xhr.responseJSON.data.message
-                    : 'Server communication error.';
+                    : ogpsrStr('server_communication_error', 'Server communication error.');
                 $msg.empty().append($('<span>').addClass('ogpsr-sync-badge error').text('✖ ' + errText)).show();
                 setTimeout(function () { $msg.fadeOut(500); }, 5000);
             });
@@ -279,9 +290,40 @@
             $('.ogpsr-sync-chk').prop('checked', isChecked);
         });
 
-        // Close Sync Modal
+        // Close Sync Modal (focus goes back to the button that opened it)
+        function closeSyncModal() {
+            var $wrap = $('#ogpsr-sync-modal-wrap');
+            var $opener = $wrap.data('ogpsrOpener');
+            $wrap.fadeOut(150, function () { $(this).remove(); });
+            if ($opener && $opener.length) {
+                $opener.trigger('focus');
+            }
+        }
         $(document).on('click', '.ogpsr-modal-close, .ogpsr-modal-cancel', function () {
-            $('#ogpsr-sync-modal-wrap').fadeOut(150, function () { $(this).remove(); });
+            closeSyncModal();
+        });
+        // Escape closes the dialog; Tab stays inside it while it is open.
+        $(document).on('keydown', '#ogpsr-sync-modal-wrap', function (e) {
+            if ('Escape' === e.key) {
+                e.preventDefault();
+                closeSyncModal();
+                return;
+            }
+            if ('Tab' === e.key) {
+                var $focusable = $(this).find('a[href], button:not([disabled]), input:not([disabled]), select, textarea').filter(':visible');
+                if (!$focusable.length) {
+                    return;
+                }
+                var first = $focusable.get(0);
+                var last = $focusable.get($focusable.length - 1);
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
         });
         $(document).on('click', '#ogpsr-sync-modal-wrap', function (e) {
             if ($(e.target).is('#ogpsr-sync-modal-wrap')) {
@@ -371,16 +413,16 @@
                 // Handle both standard inputs and selects
                 var val = $field.val();
                 if (!val || (typeof val === 'string' && val.trim() === '')) {
-                    $field.addClass('ogpsr-required-error');
+                    $field.addClass('ogpsr-required-error').attr('aria-invalid', 'true');
                     validationErrors = true;
                 } else {
-                    $field.removeClass('ogpsr-required-error');
+                    $field.removeClass('ogpsr-required-error').removeAttr('aria-invalid');
                 }
             });
 
             if (validationErrors) {
                 if (!$('.ogpsr-ajax-save-status').length) {
-                    $('body').append('<div class="ogpsr-ajax-save-status"></div>');
+                    $('body').append('<div class="ogpsr-ajax-save-status" role="status" aria-live="polite"></div>');
                 }
                 var $statusMsg = $('.ogpsr-ajax-save-status');
                 var errorTxt = (typeof ogpsr_admin_data !== 'undefined' && ogpsr_admin_data.strings.mandatory_fields_missing)
@@ -399,7 +441,7 @@
             }
 
             if (!$('.ogpsr-ajax-save-status').length) {
-                $('body').append('<div class="ogpsr-ajax-save-status"></div>');
+                $('body').append('<div class="ogpsr-ajax-save-status" role="status" aria-live="polite"></div>');
             }
             var $status = $('.ogpsr-ajax-save-status');
 
@@ -521,7 +563,7 @@
             }
 
             if (!$('.ogpsr-ajax-save-status').length) {
-                $('body').append('<div class="ogpsr-ajax-save-status"></div>');
+                $('body').append('<div class="ogpsr-ajax-save-status" role="status" aria-live="polite"></div>');
             }
             var $status = $('.ogpsr-ajax-save-status');
 
@@ -539,10 +581,29 @@
                         window.location.reload();
                     }, 1000);
                 } else {
-                    $status.addClass('error').text(response.data.message || 'Error purging cache.');
+                    $status.addClass('error').text(response.data.message || ogpsrStr('purge_error', 'Error purging cache.'));
                     $btn.prop('disabled', false).removeClass('updating-message');
                     setTimeout(function () { $status.fadeOut(); }, 3000);
                 }
+            });
+        });
+
+        // Storage protection test (Storage settings): requests a temporary file from the documents folder over HTTP.
+        $(document).on('click', '#ogpsr_test_storage_protection', function () {
+            var $btn = $(this);
+            var $state = $('#ogpsr_storage_protection_state');
+            $btn.prop('disabled', true).addClass('updating-message');
+            $state.text(ogpsrStr('storage_testing', 'Testing…'));
+            $.post(getAjaxUrl(), {
+                action: 'ogpsr_test_storage_protection',
+                nonce: (window.ogpsr_admin_data && window.ogpsr_admin_data.storage_nonce) ? window.ogpsr_admin_data.storage_nonce : ''
+            }).done(function (response) {
+                var message = (response && response.data && response.data.message) ? response.data.message : ogpsrStr('server_communication_error', 'Server communication error.');
+                $state.text(message);
+            }).fail(function () {
+                $state.text(ogpsrStr('server_communication_error', 'Server communication error.'));
+            }).always(function () {
+                $btn.prop('disabled', false).removeClass('updating-message');
             });
         });
 
@@ -782,6 +843,8 @@
                                     ? storedScale
                                     : 1;
 
+                                // Receipts print with a fixed text size and spacing that fit the paper roll.
+                                var isReceipt = activeDevice.data('format') === 'thermal';
                                 var previewLink = doc.getElementById('ogpsr-preview-css');
                                 var previewSheet = (previewLink && previewLink.sheet)
                                     ? previewLink.sheet
@@ -793,8 +856,8 @@
                                         '--ogpsr-font-family: "' + safeFontFamily + '", sans-serif; ' +
                                         '--ogpsr-font-color: ' + safeFontColor + '; ' +
                                         '--ogpsr-accent-color: ' + safeAccentColor + '; ' +
-                                        (safeFontSize !== null ? ('--ogpsr-font-size: ' + safeFontSize + 'pt; ') : '') +
-                                        (safeLineHeight !== null ? ('--ogpsr-line-height: ' + safeLineHeight + '; ') : '') +
+                                        (safeFontSize !== null && !isReceipt ? ('--ogpsr-font-size: ' + safeFontSize + 'pt; ') : '') +
+                                        (safeLineHeight !== null && !isReceipt ? ('--ogpsr-line-height: ' + safeLineHeight + '; ') : '') +
                                     '}';
 
                                     try {
@@ -871,7 +934,9 @@
                     }
                 }).fail(function (xhr, status, error) {
                     if (requestId !== previewRequestSequence) return;
-                    console.error('OGPSR Live Preview AJAX Failed:', status, error);
+                    if (window.ogpsr_admin_data && window.ogpsr_admin_data.debug) {
+                        console.error('OGPSR Live Preview AJAX Failed:', status, error);
+                    }
                     var $wrapper = $('#ogpsr-preview-wrapper');
                     var $errorNotice = $('#ogpsr-preview-error-notice');
                     var safeCode = parseInt(xhr.status, 10) || 0;
@@ -892,6 +957,18 @@
         }
 
         // Device Switcher Logic
+        // Accessible names and pressed state for the preview size buttons (their visible text is short, e.g. "80").
+        function syncDeviceButtonsState() {
+            $('.ogpsr-device-btn').each(function () {
+                var $deviceBtn = $(this);
+                if (!$deviceBtn.attr('aria-label') && $deviceBtn.attr('title')) {
+                    $deviceBtn.attr('aria-label', $deviceBtn.attr('title'));
+                }
+                $deviceBtn.attr('aria-pressed', $deviceBtn.hasClass('active') ? 'true' : 'false');
+            });
+        }
+        syncDeviceButtonsState();
+
         $(document).on('click', '.ogpsr-device-btn', function () {
             var $btn = $(this);
             var width = $btn.data('width');
@@ -899,6 +976,7 @@
 
             $('.ogpsr-device-btn').removeClass('active');
             $btn.addClass('active');
+            syncDeviceButtonsState();
 
             // Visual Resizing of the Canvas via stylesheet data attribute (Zero inline .css('width'))
             var containerWidthAttr = (format === 'thermal') ? width : '100%';
@@ -912,6 +990,15 @@
         });
 
         // Initialize Preview on load
+        // "Automatic Invoices" needs the A4 format: it is selected with the choice, so what is saved is what is shown.
+        $(document).on('change', 'input[name="ogpsr_a4_automation"]', function () {
+            var $formats = $('#ogpsr_receipt_formats');
+            var chosen = $formats.val() || [];
+            if (this.value === 'auto' && $formats.length && chosen.indexOf('a4') === -1) {
+                $formats.val(chosen.concat('a4')).trigger('change');
+            }
+        });
+
         if ($('#ogpsr-live-preview').length) {
             var $activeBtn = $('.ogpsr-device-btn.active');
             if ($activeBtn.length) {

@@ -201,6 +201,13 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
             if ( current_user_can( 'edit_shop_orders' ) || current_user_can( 'manage_woocommerce' ) ) {
                 return true;
             }
+            // A refund has no customer of its own: its credit note belongs to the customer of the refunded order.
+            if ( $order instanceof WC_Order_Refund ) {
+                $order = wc_get_order( $order->get_parent_id() );
+            }
+            if ( !$order instanceof WC_Order ) {
+                return false;
+            }
             // 2. Logged-in Customer Ownership Check
             $current_user_id = get_current_user_id();
             if ( $current_user_id > 0 ) {
@@ -320,6 +327,211 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
             return (bool) preg_match( $iis_rule_pattern, $contents );
         }
 
+        /**
+         * Option holding the last storage protection result: status (protected / exposed / unknown), server, method
+         * (file = .htaccess / web.config verified, probe = HTTP test, manual = merchant confirmation) and time.
+         */
+        const PROTECTION_STATUS_OPTION = 'ogpsr_storage_protection_status';
+
+        /**
+         * Option set when the merchant confirms the server deny rule (nginx, or a test that cannot reach the site).
+         */
+        const PROTECTION_MANUAL_OPTION = 'ogpsr_storage_protection_manual';
+
+        /**
+         * File name of the temporary HTTP test file.
+         */
+        const PROTECTION_PROBE_FILE = 'ogpsr-protection-probe.txt';
+
+        /**
+         * Web server type of the current request.
+         *
+         * @return string apache (also LiteSpeed), iis, nginx or unknown (WP-CLI, cron through WP-CLI, other servers).
+         */
+        public static function get_server_type() {
+            $server_software = ( isset( $_SERVER['SERVER_SOFTWARE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) ) : '' );
+            if ( false !== strpos( $server_software, 'nginx' ) ) {
+                return 'nginx';
+            }
+            if ( false !== strpos( $server_software, 'microsoft-iis' ) || false !== strpos( $server_software, 'iis' ) ) {
+                return 'iis';
+            }
+            if ( false !== strpos( $server_software, 'apache' ) || false !== strpos( $server_software, 'litespeed' ) ) {
+                return 'apache';
+            }
+            return 'unknown';
+        }
+
+        /**
+         * The last recorded storage protection result.
+         *
+         * @return array{status: string, server: string, method: string, time: int}
+         */
+        public static function get_protection_status() {
+            $stored = get_option( self::PROTECTION_STATUS_OPTION, array() );
+            $stored = ( is_array( $stored ) ? $stored : array() );
+            return array(
+                'status' => ( isset( $stored['status'] ) ? sanitize_key( $stored['status'] ) : '' ),
+                'server' => ( isset( $stored['server'] ) ? sanitize_key( $stored['server'] ) : '' ),
+                'method' => ( isset( $stored['method'] ) ? sanitize_key( $stored['method'] ) : '' ),
+                'time'   => ( isset( $stored['time'] ) ? absint( $stored['time'] ) : 0 ),
+            );
+        }
+
+        /**
+         * Stores a storage protection result (written only when it changes, so page loads do not write).
+         *
+         * @param string $status protected, exposed or unknown.
+         * @param string $server Server type (get_server_type()).
+         * @param string $method file, probe or manual.
+         */
+        public static function record_protection_status( $status, $server, $method ) {
+            $current = self::get_protection_status();
+            if ( $current['status'] === $status && $current['server'] === $server && $current['method'] === $method ) {
+                return;
+            }
+            update_option( self::PROTECTION_STATUS_OPTION, array(
+                'status' => sanitize_key( $status ),
+                'server' => sanitize_key( $server ),
+                'method' => sanitize_key( $method ),
+                'time'   => time(),
+            ) );
+        }
+
+        /**
+         * Whether the storage folder is known to be protected without a protection file this request can check.
+         *
+         * @param bool $require_http_proof True on nginx: only an HTTP test result or the merchant's confirmation counts
+         *                                 (a .htaccess result recorded under Apache says nothing about nginx).
+         * @return bool
+         */
+        public static function is_protection_verified( $require_http_proof ) {
+            $status = self::get_protection_status();
+            if ( 'exposed' === $status['status'] ) {
+                // A failed HTTP test always wins over an older confirmation: the files were downloadable.
+                return false;
+            }
+            if ( 'yes' === get_option( self::PROTECTION_MANUAL_OPTION, 'no' ) ) {
+                return true;
+            }
+            if ( 'protected' !== $status['status'] ) {
+                return false;
+            }
+            return ( $require_http_proof ? 'probe' === $status['method'] : true );
+        }
+
+        /**
+         * Whether the last HTTP test downloaded the test file (the folder is served).
+         *
+         * @return bool
+         */
+        public static function is_exposed_by_probe() {
+            $status = self::get_protection_status();
+            return 'exposed' === $status['status'] && 'probe' === $status['method'];
+        }
+
+        /**
+         * HTTP test: writes a temporary file into the storage folder, requests its public URL and removes it. A 401 /
+         * 403 / 404 / 410 answer means the folder is not served (protected); the file's content coming back means it is
+         * downloadable (exposed); anything else (loopback blocked, timeout, storage outside the uploads folder) is unknown.
+         *
+         * @return string protected, exposed or unknown.
+         */
+        public static function run_protection_probe() {
+            global $wp_filesystem;
+            if ( empty( $wp_filesystem ) ) {
+                require_once ABSPATH . 'wp-admin/includes/file.php';
+                WP_Filesystem();
+            }
+            $server = self::get_server_type();
+            $root = self::resolve_upload_root();
+            $uploads = wp_upload_dir();
+            $base = wp_normalize_path( (string) $uploads['basedir'] );
+            if ( empty( $wp_filesystem ) || '' === $base || !self::is_path_within( $root, $base ) ) {
+                self::record_protection_status( 'unknown', $server, 'probe' );
+                return 'unknown';
+            }
+            if ( !$wp_filesystem->is_dir( $root ) ) {
+                wp_mkdir_p( $root );
+            }
+            $file = trailingslashit( $root ) . self::PROTECTION_PROBE_FILE;
+            $token = 'ogpsr-probe-' . wp_generate_password( 24, false, false );
+            if ( !$wp_filesystem->put_contents( $file, $token, FS_CHMOD_FILE ) ) {
+                self::record_protection_status( 'unknown', $server, 'probe' );
+                return 'unknown';
+            }
+            $relative = ltrim( substr( wp_normalize_path( $root ), strlen( untrailingslashit( $base ) ) ), '/' );
+            $url = trailingslashit( (string) $uploads['baseurl'] ) . (( '' !== $relative ? trailingslashit( $relative ) : '' )) . self::PROTECTION_PROBE_FILE;
+            // Loopback request to this site's own uploads URL (an admin-triggered test, not on page loads).
+            // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_remote_get_wp_remote_get -- vip_safe_wp_remote_get() exists only on WordPress VIP.
+            $response = wp_remote_get( $url, array(
+                'timeout'     => 3,
+                'redirection' => 0,
+                'sslverify'   => (bool) apply_filters( 'https_local_ssl_verify', false ),
+            ) );
+            $wp_filesystem->delete( $file );
+            $status = 'unknown';
+            if ( !is_wp_error( $response ) ) {
+                $code = (int) wp_remote_retrieve_response_code( $response );
+                if ( 200 === $code && false !== strpos( (string) wp_remote_retrieve_body( $response ), $token ) ) {
+                    $status = 'exposed';
+                } elseif ( in_array( $code, array(
+                    401,
+                    403,
+                    404,
+                    410
+                ), true ) ) {
+                    $status = 'protected';
+                }
+            }
+            self::record_protection_status( $status, $server, 'probe' );
+            return $status;
+        }
+
+        /**
+         * Short description of the storage protection state for the merchant.
+         *
+         * @return array{ready: bool, message: string}
+         */
+        public static function describe_protection() {
+            $server = self::get_server_type();
+            $status = self::get_protection_status();
+            $ready = self::ensure_directory_security();
+            if ( $ready ) {
+                if ( 'apache' === $server || 'iis' === $server ) {
+                    $message = __( 'Protected: your web server blocks direct access to the documents folder (checked automatically).', 'semiauto-invoicing' );
+                } elseif ( 'probe' === $status['method'] && 'protected' === $status['status'] ) {
+                    $message = __( 'Protected: the test confirmed that the documents folder cannot be opened from the web.', 'semiauto-invoicing' );
+                } else {
+                    $message = __( 'Protected: you confirmed that the server rule blocking the documents folder is in place.', 'semiauto-invoicing' );
+                }
+            } elseif ( self::is_exposed_by_probe() ) {
+                $message = __( 'Not protected: the test could download a file from the documents folder. Add the server rule below, then run the test again. Documents are not created until the folder is protected.', 'semiauto-invoicing' );
+            } elseif ( 'nginx' === $server ) {
+                $message = __( 'Not verified yet: your site runs on nginx, which needs a server rule to block the documents folder. Add the rule below (or ask your host), then run the test. Documents are not created until the folder is protected.', 'semiauto-invoicing' );
+            } else {
+                $message = __( 'Not verified yet: the web server could not be detected. Run the test, or confirm below that your host blocks the documents folder. Documents are not created until the folder is protected.', 'semiauto-invoicing' );
+            }
+            return array(
+                'ready'   => (bool) $ready,
+                'message' => $message,
+            );
+        }
+
+        /**
+         * The nginx rule that denies web access to the storage folder (shown to the merchant).
+         *
+         * @return string
+         */
+        public static function get_nginx_deny_rule() {
+            $uploads = wp_upload_dir();
+            $base = wp_normalize_path( (string) $uploads['basedir'] );
+            $root = self::resolve_upload_root();
+            $relative = ( self::is_path_within( $root, $base ) ? ltrim( substr( $root, strlen( untrailingslashit( $base ) ) ), '/' ) : 'semiauto-invoicing' );
+            $path = (string) wp_parse_url( (string) $uploads['baseurl'], PHP_URL_PATH );
+            return 'location ^~ ' . untrailingslashit( $path ) . '/' . $relative . '/ { deny all; return 403; }';
+        }
+
         public static function ensure_directory_security( $dir = '' ) {
             global $wp_filesystem;
             if ( empty( $wp_filesystem ) ) {
@@ -417,20 +629,39 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
             $is_iis = false !== strpos( $server_software, 'microsoft-iis' ) || false !== strpos( $server_software, 'iis' );
             $is_apache = false !== strpos( $server_software, 'apache' ) || false !== strpos( $server_software, 'litespeed' );
             if ( $is_nginx ) {
-                // Nginx ignores both .htaccess and web.config. Require explicit site-level
-                // confirmation after the documented server-level deny rule has been configured.
-                // Developers can confirm this with the ogpsr_storage_protection_confirmed filter.
-                return (bool) apply_filters( 'ogpsr_storage_protection_confirmed', false, self::resolve_upload_root() );
+                // Nginx ignores both .htaccess and web.config. Protection counts only when an HTTP test proved that the
+                // storage folder is not served (run_protection_probe()) or the merchant confirmed the server deny rule in
+                // the settings. Developers can still decide with the ogpsr_storage_protection_confirmed filter.
+                return (bool) apply_filters( 'ogpsr_storage_protection_confirmed', self::is_protection_verified( true ), self::resolve_upload_root() );
             }
             if ( $is_iis ) {
-                return !$web_config_write_failed && self::is_protection_file_valid( $dir, 'webconfig' );
+                $iis_protected = !$web_config_write_failed && self::is_protection_file_valid( $dir, 'webconfig' );
+                // An HTTP test that downloaded the test file proves the protection file is not enforced (e.g. AllowOverride
+                // None): stay blocked until a new test passes.
+                if ( $iis_protected && self::is_exposed_by_probe() ) {
+                    return false;
+                }
+                if ( $iis_protected ) {
+                    self::record_protection_status( 'protected', 'iis', 'file' );
+                }
+                return $iis_protected;
             }
             if ( $is_apache ) {
-                return !$htaccess_write_failed && self::is_protection_file_valid( $dir, 'htaccess' );
+                $apache_protected = !$htaccess_write_failed && self::is_protection_file_valid( $dir, 'htaccess' );
+                // An HTTP test that downloaded the test file proves the protection file is not enforced (e.g. AllowOverride
+                // None): stay blocked until a new test passes.
+                if ( $apache_protected && self::is_exposed_by_probe() ) {
+                    return false;
+                }
+                if ( $apache_protected ) {
+                    self::record_protection_status( 'protected', 'apache', 'file' );
+                }
+                return $apache_protected;
             }
-            // Unknown server: the plugin cannot establish which configuration file is enforced.
-            // Require explicit site-level confirmation instead of treating file presence as protection.
-            return (bool) apply_filters( 'ogpsr_storage_protection_confirmed', false, self::resolve_upload_root() );
+            // Unknown server (WP-CLI, a system cron running through WP-CLI): the web server cannot be detected here, so the
+            // last result a web request established is reused (any method), or the merchant's confirmation. Developers can
+            // still decide with the ogpsr_storage_protection_confirmed filter.
+            return (bool) apply_filters( 'ogpsr_storage_protection_confirmed', self::is_protection_verified( false ), self::resolve_upload_root() );
         }
 
     }

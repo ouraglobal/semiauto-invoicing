@@ -169,15 +169,9 @@ if ( !class_exists( 'OG_PSR_Status_Diagnostics' ) ) {
                             'status' => ( extension_loaded( 'mbstring' ) ? 'ok' : 'error' ),
                             'desc'   => __( 'Required for handling multi-byte characters in Japanese and Arabic documents.', 'semiauto-invoicing' ),
                         ),
-                        'css_cache'         => array(
-                            'label'  => __( 'Transient CSS Cache', 'semiauto-invoicing' ),
-                            'value'  => self::get_cache_status( 'css' ),
-                            'status' => 'info',
-                            'desc'   => __( 'Minifies and caches template styles to speed up the PDF generation process.', 'semiauto-invoicing' ),
-                        ),
                         'logo_cache'        => array(
                             'label'  => __( 'Transient Logo Cache', 'semiauto-invoicing' ),
-                            'value'  => self::get_cache_status( 'logo' ),
+                            'value'  => self::get_logo_cache_status(),
                             'status' => 'info',
                             'desc'   => __( 'Caches the base64 encoded logo to prevent redundant disk/network I/O.', 'semiauto-invoicing' ),
                         ),
@@ -188,14 +182,12 @@ if ( !class_exists( 'OG_PSR_Status_Diagnostics' ) ) {
         }
 
         /**
-         * Get status label for transient cache.
+         * Whether the logo is cached for the documents (see OG_PSR_PDF_Generator::get_logo_base64()).
          *
-         * @param string $type Cache type ('css' or 'logo').
          * @return string
          */
-        private static function get_cache_status( $type ) {
-            $transient_key = ( 'css' === $type ? 'ogpsr_cached_css_v' . OG_PSR_VERSION : 'ogpsr_cached_logo_v' . OG_PSR_VERSION );
-            $cached = get_transient( $transient_key );
+        private static function get_logo_cache_status() {
+            $cached = get_transient( 'ogpsr_logo_b64_cache_' . (int) OG_PSR_Settings::get( 'ogpsr_logo_attachment_id', 0 ) . '_' . OG_PSR_VERSION );
             if ( false !== $cached ) {
                 return __( 'Cached (Warmed)', 'semiauto-invoicing' );
             }
@@ -258,10 +250,10 @@ if ( !class_exists( 'OG_PSR_Status_Diagnostics' ) ) {
             $storage_dir = ( class_exists( 'OG_PSR_Security' ) ? OG_PSR_Security::resolve_upload_root() : '' );
             $storage_directories = self::get_storage_directories_for_security_check();
             if ( $is_nginx ) {
-                $nginx_confirmed = (bool) apply_filters( 'ogpsr_storage_protection_confirmed', false, $storage_dir );
+                $nginx_confirmed = (bool) apply_filters( 'ogpsr_storage_protection_confirmed', class_exists( 'OG_PSR_Security' ) && OG_PSR_Security::is_protection_verified( true ), $storage_dir );
                 return array(
-                    'value'  => ( $nginx_confirmed ? __( 'Nginx Protection Manually Confirmed', 'semiauto-invoicing' ) : __( 'Nginx Protection Not Verified', 'semiauto-invoicing' ) ),
-                    'status' => 'warning',
+                    'value'  => ( $nginx_confirmed ? __( 'Nginx Protection Verified', 'semiauto-invoicing' ) : __( 'Nginx Protection Not Verified', 'semiauto-invoicing' ) ),
+                    'status' => ( $nginx_confirmed ? 'ok' : 'warning' ),
                     'desc'   => sprintf( 
                         /* translators: 1: documentation link */
                         __( 'Nginx ignores .htaccess and web.config. Configure and verify a server-level deny rule, then use the plugin confirmation filter if appropriate: <a href="%s" target="_blank" rel="noopener">Nginx instructions</a>. The plugin cannot independently inspect Nginx configuration.', 'semiauto-invoicing' ),

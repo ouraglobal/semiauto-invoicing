@@ -1,21 +1,21 @@
 <?php
 
 /**
- * Plugin Name:       SemiAuto Invoicing
+ * Plugin Name:       SemiAuto Invoicing – PDF Invoices, Receipts & E-Invoicing for WooCommerce
  * Plugin URI:        https://ouraglobal.ae/semiauto-invoicing/
- * Description:       Local PDFs & Global E-Invoicing compliance assistant. Thermal receipts (44–80mm), PDF invoices, and packaging slips for WooCommerce.
- * Version:           8.6.1
+ * Description:       WooCommerce PDF invoices, packing slips, credit notes & thermal POS receipts, plus Peppol, XRechnung, ZUGFeRD & Factur-X e-invoicing.
+ * Version:           8.6.7
  * Author:            ouraglobal
  * Contributors:      salmansh169
  * Author URI:        https://ouraglobal.ae/
- * License:           GPL-3.0-or-later
+ * License:           PL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0-standalone.html
- * Text Domain:       semiauto-invoicing-premium
+ * Text Domain:       semiauto-invoicing
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
  * WC requires at least: 10.0.0
- * WC tested up to:   11.2.1
+ * WC tested up to:   11.4.1
  */
 if ( !defined( 'ABSPATH' ) ) {
     exit;
@@ -92,7 +92,7 @@ if ( function_exists( 'ogpsr_fs' ) ) {
     } );
     // Define core constants
     if ( !defined( 'OG_PSR_VERSION' ) ) {
-        define( 'OG_PSR_VERSION', '8.6.1' );
+        define( 'OG_PSR_VERSION', '8.6.7' );
     }
     if ( !defined( 'OG_PSR_PATH' ) ) {
         define( 'OG_PSR_PATH', plugin_dir_path( __FILE__ ) );

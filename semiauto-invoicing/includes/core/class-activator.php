@@ -57,6 +57,11 @@ class OG_PSR_Activator {
      */
     public static function deactivate() {
         wp_clear_scheduled_hook( 'ogpsr_daily_cleanup_event' );
+        if ( function_exists( 'as_unschedule_action' ) ) {
+            // One problem email is planned at a time.
+            as_unschedule_action( 'ogpsr_send_problem_email' );
+            as_unschedule_all_actions( 'ogpsr_refresh_documents' );
+        }
     }
 
     /**
@@ -172,6 +177,12 @@ class OG_PSR_Activator {
             $ko[3],
             $ko[4]
         ) );
+        // 1b. Delete the plugin's transients (cached CSS / logo, preview order, scan results); they are stored as
+        // '_transient_ogpsr_*' / '_transient_timeout_ogpsr_*' options, which the 'ogpsr_%' match above does not reach.
+        $like_transient = $wpdb->esc_like( '_transient_ogpsr_' ) . '%';
+        $like_timeout = $wpdb->esc_like( '_transient_timeout_ogpsr_' ) . '%';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup of plugin-prefixed transients (LIKE match); no core API deletes by key prefix.
+        $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $like_transient, $like_timeout ) );
         // 2. Delete Post Meta
         $like_pm_psr = $wpdb->esc_like( 'ogpsr_' ) . '%';
         $like_pm_upsr = $wpdb->esc_like( '_ogpsr_' ) . '%';
@@ -214,34 +225,17 @@ class OG_PSR_Activator {
                 $km[8]
             ) );
         }
-        // 4. Delete Files (Strictly scoped to plugin's dedicated upload namespace)
+        // 4. Files: the documents are business records with a legal retention period, so they stay on the server (with the
+        // files that protect their folders). Only temporary files are deleted.
         $upload_dir = wp_upload_dir();
-        $receipts_dir = $upload_dir['basedir'] . '/semiauto-invoicing';
+        $temp_dir = wp_normalize_path( $upload_dir['basedir'] . '/semiauto-invoicing/temp' );
         global $wp_filesystem;
         if ( empty( $wp_filesystem ) ) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
             WP_Filesystem();
         }
-        if ( class_exists( 'OG_PSR_Security' ) && OG_PSR_Security::is_path_within( $receipts_dir, $upload_dir['basedir'] ) ) {
-            if ( $wp_filesystem && $wp_filesystem->exists( $receipts_dir ) ) {
-                if ( $keep_issued ) {
-                    // Keep the issued invoice and credit note folders; delete every other document folder and file.
-                    $children = $wp_filesystem->dirlist( $receipts_dir );
-                    foreach ( ( is_array( $children ) ? array_keys( $children ) : array() ) as $child ) {
-                        if ( !in_array( $child, array(
-                            'invoices',
-                            'credit-notes',
-                            'index.php',
-                            '.htaccess',
-                            'web.config'
-                        ), true ) ) {
-                            $wp_filesystem->delete( trailingslashit( $receipts_dir ) . $child, true );
-                        }
-                    }
-                } else {
-                    $wp_filesystem->delete( $receipts_dir, true );
-                }
-            }
+        if ( $wp_filesystem && $wp_filesystem->is_dir( $temp_dir ) ) {
+            $wp_filesystem->delete( $temp_dir, true );
         }
     }
 

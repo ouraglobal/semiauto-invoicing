@@ -34,7 +34,7 @@ echo esc_attr( (( $ogpsr_is_thermal ? 'ogpsr-format-thermal' : 'ogpsr-format-a4'
 <head>
 	<meta charset="utf-8">
 	<title><?php 
-echo esc_html( $ogpsr_doc['title'] . ' ' . $ogpsr_doc['document_number'] );
+echo esc_html( trim( ($ogpsr_doc['title'] ?? '') . ' ' . ($ogpsr_doc['document_number'] ?? '') ) );
 ?></title>
 </head>
 <body class="<?php 
@@ -54,7 +54,9 @@ if ( $ogpsr_is_thermal ) {
         ?>
 			<img src="<?php 
         echo esc_url( $ogpsr_seller['logo_url'], array('data') );
-        ?>" class="ogpsr-thermal-logo" alt="Logo">
+        ?>" class="ogpsr-thermal-logo" alt="<?php 
+        echo esc_attr( ( !empty( $ogpsr_seller['name'] ) ? $ogpsr_seller['name'] : __( 'Logo', 'semiauto-invoicing' ) ) );
+        ?>">
 		<?php 
     }
     ?>
@@ -96,6 +98,10 @@ if ( $ogpsr_is_thermal ) {
         ?></div>
 			<?php 
     }
+    $ogpsr_render_vat_number = !empty( $ogpsr_seller['vat_number'] );
+    if ( $ogpsr_render_vat_number ) {
+        echo '<div class="ogpsr-thermal-meta-row">' . esc_html__( 'Tax / VAT Number:', 'semiauto-invoicing' ) . ' ' . esc_html( $ogpsr_seller['vat_number'] ) . '</div>';
+    }
     ?>
 
 		<?php 
@@ -110,10 +116,10 @@ if ( $ogpsr_is_thermal ) {
 
 		<div class="ogpsr-dashed-divider"></div>
 		<div class="ogpsr-fw-bold ogpsr-uppercase"><?php 
-    echo esc_html( $ogpsr_doc['title'] );
+    echo esc_html( $ogpsr_doc['title'] ?? '' );
     ?></div>
 		<?php 
-    echo '<div class="ogpsr-thermal-meta-row">' . esc_html( $ogpsr_doc['document_number'] ) . '</div>';
+    echo '<div class="ogpsr-thermal-meta-row">' . esc_html( $ogpsr_doc['document_number'] ?? '' ) . '</div>';
     ?>
 		<div class="ogpsr-thermal-meta-row">
 			<?php 
@@ -355,7 +361,7 @@ if ( $ogpsr_is_thermal ) {
         ?>
 					</td>
 					<td class="ogpsr-thermal-qty-col"><?php 
-        echo esc_html( $ogpsr_item['qty'] );
+        echo esc_html( wc_format_localized_decimal( $ogpsr_item['qty'] ) );
         ?></td>
 					<?php 
         $ogpsr_render_thermal_subtotal = true;
@@ -491,7 +497,9 @@ if ( $ogpsr_is_thermal ) {
         ?>
 					<img src="<?php 
         echo esc_url( $ogpsr_seller['logo_url'], array('data') );
-        ?>" class="ogpsr-logo-img" alt="Logo">
+        ?>" class="ogpsr-logo-img" alt="<?php 
+        echo esc_attr( ( !empty( $ogpsr_seller['name'] ) ? $ogpsr_seller['name'] : __( 'Logo', 'semiauto-invoicing' ) ) );
+        ?>">
 				<?php 
     }
     ?>
@@ -519,6 +527,10 @@ if ( $ogpsr_is_thermal ) {
     // City, state and postcode, then the country; the comma only between parts that are set.
     $ogpsr_locality = implode( ' ', array_filter( array((string) ($ogpsr_seller['city'] ?? ''), (string) ($ogpsr_seller['state'] ?? ''), (string) ($ogpsr_seller['postcode'] ?? '')), 'strlen' ) );
     echo esc_html( implode( ', ', array_filter( array($ogpsr_locality, (string) ($ogpsr_seller['country'] ?? '')), 'strlen' ) ) );
+    $ogpsr_render_vat_number = !empty( $ogpsr_seller['vat_number'] );
+    if ( $ogpsr_render_vat_number ) {
+        echo '<br>' . esc_html__( 'Tax / VAT Number:', 'semiauto-invoicing' ) . ' <span dir="ltr">' . esc_html( $ogpsr_seller['vat_number'] ) . '</span>';
+    }
     ?>
 					<?php 
     if ( !empty( $ogpsr_seller['contact'] ) ) {
@@ -533,10 +545,10 @@ if ( $ogpsr_is_thermal ) {
 			</td>
 			<td class="ogpsr-w-50 ogpsr-v-top ogpsr-text-right">
 				<div class="ogpsr-doc-title-badge ogpsr-brand-text"><?php 
-    echo esc_html( $ogpsr_doc['title'] );
+    echo esc_html( $ogpsr_doc['title'] ?? '' );
     ?></div>
 				<div class="ogpsr-doc-number-sub"><?php 
-    echo esc_html( $ogpsr_doc['document_number'] );
+    echo esc_html( $ogpsr_doc['document_number'] ?? '' );
     ?></div>
 				<?php 
     echo '<div class="ogpsr-muted-text ogpsr-mt-4">' . esc_html__( 'Date:', 'semiauto-invoicing' ) . ' ' . esc_html( $ogpsr_doc['date_created'] ) . '</div>';
@@ -608,7 +620,7 @@ if ( $ogpsr_is_thermal ) {
         if ( 'invoice' === $ogpsr_doc_type ) {
             echo esc_html( $ogpsr_doc['payment_terms'] );
         } else {
-            echo esc_html( $ogpsr_doc['document_number'] );
+            echo esc_html( $ogpsr_doc['document_number'] ?? '' );
         }
         ?>
 						</div>
@@ -694,7 +706,8 @@ if ( $ogpsr_is_thermal ) {
             if ( !$ogpsr_has_delivery_metric && !empty( $ogpsr_doc['delivery_pickup']['has_info'] ) && !empty( $ogpsr_doc['delivery_pickup']['time'] ) ) {
                 echo esc_html( $ogpsr_doc['delivery_pickup']['time'] );
             } else {
-                echo esc_html( ( $ogpsr_doc['order']->get_shipping_method() ? $ogpsr_doc['order']->get_shipping_method() : __( 'Standard Delivery', 'semiauto-invoicing' ) ) );
+                $ogpsr_shipping_method = ( isset( $ogpsr_doc['order'] ) && $ogpsr_doc['order'] instanceof WC_Abstract_Order ? (string) $ogpsr_doc['order']->get_shipping_method() : '' );
+                echo esc_html( ( '' !== $ogpsr_shipping_method ? $ogpsr_shipping_method : __( 'Standard Delivery', 'semiauto-invoicing' ) ) );
             }
         } else {
             echo esc_html( ( !empty( $ogpsr_doc['due_date'] ) ? $ogpsr_doc['due_date'] : $ogpsr_doc['date_created'] ) );
@@ -714,7 +727,7 @@ if ( $ogpsr_is_thermal ) {
     esc_html_e( 'Order Ref', 'semiauto-invoicing' );
     ?></div>
 					<div class="ogpsr-metric-val">#<?php 
-    echo esc_html( $ogpsr_doc['order_id'] );
+    echo esc_html( $ogpsr_doc['order_number'] ?? $ogpsr_doc['order_id'] );
     ?></div>
 				</div>
 			</td>
@@ -860,7 +873,7 @@ if ( $ogpsr_is_thermal ) {
 							<strong><?php 
         esc_html_e( 'Status:', 'semiauto-invoicing' );
         ?></strong> <?php 
-        echo esc_html( strtoupper( $ogpsr_doc['order']->get_status() ) );
+        echo esc_html( ( isset( $ogpsr_doc['order'] ) && $ogpsr_doc['order'] instanceof WC_Abstract_Order ? strtoupper( $ogpsr_doc['order']->get_status() ) : '' ) );
         ?><br>
 							<?php 
         if ( 'packaging_slip' !== $ogpsr_doc_type ) {
@@ -1021,7 +1034,7 @@ if ( $ogpsr_is_thermal ) {
         ?>
 					</td>
 					<td class="ogpsr-text-center ogpsr-v-top ogpsr-fw-bold"><?php 
-        echo esc_html( $ogpsr_item['qty'] );
+        echo esc_html( wc_format_localized_decimal( $ogpsr_item['qty'] ) );
         ?></td>
 					<?php 
         if ( 'packaging_slip' === $ogpsr_doc_type ) {

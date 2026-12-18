@@ -1,5 +1,103 @@
 == Changelog ==
 
+= 8.6.7 =
+[//]: # fs_premium_only_begin
+* Premium: One choice for automation in the setup guide: "Automatic" creates, issues and e-mails invoices and credit notes and creates the e-invoice; "I decide each time" leaves every step to you. Settings you saved before stay as they are, and the last page shows what happens by itself.
+* Premium: The "Invoicing problem" e-mail also reports e-invoices that were refused, could not be sent or were rejected later, with the reason and where to fix it.
+* Premium: Automatic sending is a setting of its own for StoreCove, and issued credit notes are sent automatically through the gateway that accepted the invoice. Shops that already sent automatically keep doing so; in the setup guide it can be switched on once the connection test has passed.
+* Premium: The setup guide warns when settings do not fit together, for example an e-invoice created at payment while the invoice gets its number at completion.
+* Premium: Customers download the e-invoice exactly as the shop created it, hand edits included; a click never creates, rebuilds or changes it. The same holds for credit notes, delivery notes and corrected invoices.
+* Premium: Factur-X 1.10.0 / ZUGFeRD 2.6.0: e-invoices follow the new release (UN/CEFACT CII D25A-1); an empty delivery block is no longer written at the Factur-X levels (XRECHNUNG keeps it, as its schema requires), and labels name the new release.
+* Premium: ZUGFeRD XRECHNUNG hybrid PDFs state the embedded XRechnung version 3.0 in their metadata, as the specification and its official examples do.
+* Premium: Factur-X MINIMUM and BASIC WL between French businesses are refused with the right reason: they carry no invoice lines, which French e-invoices must contain.
+* Premium: Taiwan Unified Business Numbers (Peppol scheme 9960) are accepted for Factur-X and PINT AE, with the check digit the Ministry of Finance uses since 2023.
+* Premium: Spanish VAT exemption codes (VATEX-ES) from the Tax Mapping settings are used on domestic Spanish Factur-X / ZUGFeRD invoices, including for "not subject to VAT" tax classes; other invoices use the exemption reason text, as the official code list requires.
+* Premium: a second e-invoice format with no tax treatment chosen now follows the tax WooCommerce recorded on each line and your Tax Mapping, so exempt, not-subject and 0 % lines are no longer refused or stated as standard-rated.
+* Premium: postcodes follow the Universal Postal Union list: buyers and sellers in countries without a postcode system are no longer refused, a typed placeholder such as 00000 is left out of the e-invoice, and the checkout no longer asks those buyers for one. A postcode that fails WooCommerce's format check is left out where it is optional and refused where an official rule requires it.
+* Premium: fixed XRechnung (ZUGFeRD XRECHNUNG level) invoices without delivery data, which lost the required empty delivery block, and exemption reason codes from Tax Mapping that never reached the e-invoice's VAT breakdown; Factur-X EXTENDED exempt lines now repeat the breakdown's exemption reason and code.
+* Premium: Fix: with Hybrid PDF on, the separate XML is attached when the PDF could not carry one, and the shop's own XML and JSON downloads keep hand edits.
+* Premium: Fix: the StoreCove and A-Cube document logs missed older orders on shops with the classic order storage and listed orders that were never sent.
+[//]: # fs_premium_only_end
+* Free: Customers only view and download documents the shop created. A click in My Account no longer creates an invoice, receipt or packing slip, whatever the order status; existing documents stay available after a cancellation.
+* Free: "Invoicing problem" e-mail: the shop is told when a PDF could not be created. It is on by default; recipient and text are under WooCommerce > Settings > Emails.
+* Free: A card on the General tab sets the A4 invoice and its e-mail to "Automatic" or "I decide each time", and every document can be set to "Manually only".
+* Free: Documents follow the order: after a change to the order or the design, existing documents are renewed. An invoice the customer already received is kept, and the order box says that the order was changed after it.
+* Free: Customers who ask for their personal data to be erased are told which documents are kept and why: on the confirmation page, in My Account and in the closing e-mail. Documents of an erased order are never created again from the erased data.
+* Free: New "Tax / VAT Number" field on the General tab, printed on invoices and receipts.
+* Free: Documents show the shop's own order number and decimal quantities, and receipts show prices with tax when the shop does.
+* Free: Fix: product options were printed twice, "All prices include Tax" was printed on receipts with net prices, and the "Thermal Font Override" setting had no effect.
+* Free: Fix: the "Pending payment" trigger now works for new orders from the classic checkout and for orders added in the admin; documents are found again after a site move; the same file is never attached to an e-mail twice.
+* Free: Fix: after a database restore or a move, a new order that gets the number of an earlier order no longer shows the document of that earlier order.
+* Free: Fix: only document types that are switched on are created, and an unsaved trigger no longer shows a status it did not use.
+
+= 8.6.6 =
+[//]: # fs_premium_only_begin
+* Premium: The setup guide checkout preview now shows exactly what a buyer from the chosen country sees: its own tax ID label, the e-invoice profiles offered for that country, the delivery notices, and no details from the admin account; select text no longer drops below the field.
+* Premium: Every text and select field in the setup guide now has a plain-language help tip, including the Italian company register fields, the Oman third-party address, paper width, product units and the A-Cube login fields.
+* Premium: Italian and Danish Peppol IDs are checked as the official Peppol rules require: a Partita IVA (0211) with its check digit, the IPA office code (0201) and Codice Fiscale (0210) formats, a Danish SE number (0198) with its DK prefix, and Danish CVR numbers (0184) without a check digit; Cyprus VAT IDs (9928) are no longer checked as Italian IDs.
+* Premium: A foreign tax registration saved for a country the list does not offer now names that country in its error, so the seller knows which row to remove.
+* Premium: The checkout Peppol ID hint now checks check digits while the customer types (the same check as Place order), so "verified" is never shown for an ID the order would refuse.
+[//]: # fs_premium_only_end
+
+= 8.6.5 =
+[//]: # fs_premium_only_begin
+* Premium: PINT AE 1.0.5: reverse-charge fees and shipping now carry the 5 % rate the new rules require, and metal scrap trading (DL8.48.8.3) is available as a reverse-charge goods type on the product screen.
+* Premium: PINT AE 1.0.5: sellers without a TRN state their TIN on out-of-scope invoices, exempt lines are accepted on out-of-scope invoices, export buyers need no registration type, and the AED total is written as the amount only.
+* Premium: PINT AE: invoices and credit notes in BHD, KWD, OMR, JOD, IQD, LYD and TND carry 3 decimals when WooCommerce records 3, so the e-invoice equals the order exactly.
+* Premium: Fix: PINT AE sellers without a TRN could not issue out-of-scope invoices.
+* Premium: Fix: PINT OM credit notes for orders placed late in the evening (after 20:00 UTC) referred to their invoice by the previous day; they now use the invoice's Muscat date.
+* Premium: The setup guide has a new "Protect your documents" step: it completes itself on Apache and LiteSpeed, and on nginx shows the rule to add, a test, and a way to skip it and do it later.
+* Premium: Stores without a Peppol Access Point account can open the StoreCove and A-Cube sign-up pages straight from the Peppol Gateways tabs and the setup guide; the buttons disappear once an account is connected.
+* Premium: Fix: in the setup guide, "Save and continue" on the Business, Documents, E-invoice and Test steps saved the page but did not move on to the next step.
+* Premium: "Finish later" in the setup guide saves the page, returns to the SemiAuto Invoicing settings and shows a "Continue Setup Wizard" notice that opens the guide where you left off.
+* Premium: The setup guide no longer has a "Show preview" button on narrow screens; the live preview always shows under the questions.
+* Premium: Tables inside settings (foreign tax registrations, daily exchange rates, country tax rates) keep their column headers above their columns in the setup guide and on phones, and the country tax rates table uses the same modern table design as the others.
+[//]: # fs_premium_only_end
+* Free: Document file protection on nginx: a new "Test protection" button in the Storage settings checks over the web that the documents folder cannot be downloaded, and shows the nginx rule to add. Nginx shops no longer need custom code to create documents, and WP-CLI runs reuse the last verified result.
+* Free: The order box now says when documents are blocked because the documents folder is not verified as protected, with a link to fix it.
+* Free: Fix: an error while creating a document during an order status change or an e-mail no longer stops the order or the e-mail; it is logged and the document can be created again from the order.
+* Free: Accessibility: named document groups, buttons and links, screen reader announcements for save and status messages, keyboard support in the store sync window, visible keyboard focus on the settings tabs, and no looping animations for users who prefer reduced motion.
+* Free: Faster: rewrite rules are checked less often, the document stylesheet is read once per request, order screens no longer scan the documents folder on every load, and plugin assets no longer load on the Widgets screen.
+* Free: Shop managers can clear the document cache, the store sync window, discount label and country-state separator can be translated, and uninstall (when enabled) also removes the plugin's temporary cache entries.
+
+= 8.6.4 =
+[//]: # fs_premium_only_begin
+* Premium: New setup guide after the licence is activated: three plain questions, then your business, documents, e-invoice, cross-border routing, checkout and Peppol sending (StoreCove or A-Cube, sandbox first), each page with a live preview of the invoice, the XML, the checkout fields and the order's Document Control box, and a test run before your next order. It uses the same settings as the settings tab and can be reopened from the Status section.
+* Premium: The setup guide adapts to your e-invoice profile: national delivery networks (SdI, KSeF, VERI*FACTU) and what the plugin does not deliver yet (French accredited platforms, MyInvois) are explained, Italian and Polish sellers get the e-invoice switched on, French sellers to public bodies get Chorus Pro mode, the tax currency is shown when you sell in another currency, and the product data your profile reads is listed.
+* Premium: The e-invoicing settings and their checks now follow the seller country set in the e-invoicing settings (as the e-invoice does), not only the store address.
+* Premium: Fix: Japanese Corporate Numbers whose check digit is 9 are accepted (National Tax Agency rule: the check digit is 1 to 9).
+* Premium: Japan: the Corporate Number is checked only for PINT JP sellers, and JCT registration numbers of sole proprietors (T + 13 digits) are accepted.
+[//]: # fs_premium_only_end
+* Free: New developer filter ogpsr_allow_document_generation to allow or block the creation of an order's documents, with ogpsr_document_generation_blocked_message for the message shown.
+
+= 8.6.3 =
+[//]: # fs_premium_only_begin
+* Premium: French e-invoicing reform (Factur-X / CII): French sellers and buyers are identified by their SIREN, every French invoice states goods, services or both (billing framework BT-23), and invoices between French businesses are checked against the DGFiP reform rules (buyer SIREN, document types, 35-character invoice numbers, French VAT rates, BASIC level or higher), with the rule and where to fix it.
+* Premium: New "French e-Invoicing Start" setting: September 2026 for large and mid-size companies, September 2027 for SMEs and micro-enterprises.
+* Premium: Checkout and order box for France: "Company SIREN / SIRET" field and a "Public-sector buyer (Chorus Pro)" choice, so businesses get the reform e-invoice and public bodies the Chorus Pro invoice; goods / services choice and buyer type in the order's French box.
+* Premium: PDF invoices for French buyers show the buyer's SIREN and the goods / services statement next to the VAT-on-debits statement.
+* Premium: Adaptive checkout: the French Factur-X / Chorus Pro buyer fields now appear on the classic and block checkout whenever the invoice can be Factur-X; the Malaysian BRN / SST fields follow one rule on both checkouts; the e-invoicing settings show the Factur-X and Chorus Pro options for French sellers on the "auto" profile.
+* Premium: Received Peppol documents (inbox): every purchase invoice and credit note received through StoreCove or A-Cube is kept in WordPress with no limit, one record per document, nothing autoloaded, safe when two arrive at once; the former logs are moved over.
+* Premium: StoreCove: received documents are read by their official document GUID and saved before the queue entry is removed, so a received invoice can no longer be lost; new "Received Peppol Documents" panel with pages, a "Not downloaded" filter and original / JSON download.
+* Premium: A-Cube: the incoming documents panel pages through every document with a "Not downloaded" filter; incoming-document webhooks are confirmed with A-Cube and an hourly sync picks up any document a webhook missed.
+* Premium: Admin notice for received invoices not downloaded yet, and the WordPress privacy export and erase now cover their suppliers.
+* Premium: Fix: advance (deposit) invoices no longer stop with an "Invalid tax class" error when shipping is taxed like its items.
+[//]: # fs_premium_only_end
+* Free: Improvement: stability updates for PDF invoice, packing slip and receipt generation.
+
+= 8.6.2 =
+[//]: # fs_premium_only_begin
+* Premium: E-invoice sending: when the connection drops, times out or StoreCove / A-Cube answers with a server error or without a reference, the document is shown as "Outcome unknown" instead of "Failed". It is held: it is not sent again, nor through a backup gateway, until it is checked with the provider.
+* Premium: "Check with provider": StoreCove is checked by re-sending with the same idempotency key (StoreCove answers with the existing submission, which is adopted); A-Cube is searched by document number in each service's own list (Peppol, Belgium, Norway, Slovakia, Italy SdI, Spain VERI*FACTU, Poland KSeF). Automatic retries and the hourly A-Cube sync do the same. Where a service cannot be searched by number (UAE, VERI*FACTU drafts), the document is sent again only after the admin confirms the provider does not have it.
+* Premium: An invoice a gateway accepted or is processing is never sent again (manual or automatic); its transmit button is hidden. Failed or rejected invoices can still be re-sent.
+* Premium: One send at a time per document, shared by both gateways, order hooks, cron and the order screen.
+* Premium: Status webhooks for a submission whose answer was lost now reconcile the document instead of being dropped.
+* Premium: A document whose outcome is unknown is issued and locked like a sent one, so its number is never reused.
+* Premium: Fix: the e-invoice profile setting keeps the previous profile when an unknown profile is submitted.
+* Premium: Oman PINT OM: third-party invoices (a marketplace or agent issuing on your behalf), deemed supplies, profit margin scheme sales of second-hand goods, special and free zone supplies with zone licence numbers, and advance (prepayment) invoices deducted on the final invoice. New fields in the e-invoicing settings, the order's Oman panel, the product data and the checkout (business zone and licence number).
+[//]: # fs_premium_only_end
+* Fix: order look-ups used by background tasks now work on both WooCommerce order storages (HPOS and the classic post storage).
+
 = 8.6.1 =
 [//]: # fs_premium_only_begin
 * Premium: A-Cube Peppol gateway: canonical UBL 2.1 JSON transposition with leaf-node attribute wrapping, numeric casts, and explicit repeating element preservation.

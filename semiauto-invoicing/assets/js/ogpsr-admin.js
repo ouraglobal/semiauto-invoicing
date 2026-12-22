@@ -54,10 +54,13 @@
             var $rowContainer = $btn.closest('tr, .ogpsr-pdf-item');
             var isTable = $rowContainer.is('tr');
 
-            var $status = isTable ? $rowContainer.find('.ogpsr-pdf-status, .ogpsr-regen-status, .ogpsr-status') : $rowContainer.children('.ogpsr-pdf-status');
-            var $spinner = isTable ? $rowContainer.find('.spinner, .ogpsr-spinner') : $rowContainer.children('.ogpsr-pdf-title').find('.spinner, .ogpsr-spinner');
-            var $dot = isTable ? $rowContainer.find('.ogpsr-dot') : $rowContainer.children('.ogpsr-pdf-title').find('.ogpsr-dot');
-            var $downloadLink = isTable ? $rowContainer.find('.ogpsr-download-link') : $rowContainer.children('.ogpsr-pdf-actions').find('.ogpsr-download-link');
+            // The row's own parts: directly in the row, or in its body (a branch row); never those of a nested row.
+            var $rowParts = $rowContainer.children().add($rowContainer.children('.ogpsr-branch-body').children());
+
+            var $status = isTable ? $rowContainer.find('.ogpsr-pdf-status, .ogpsr-regen-status, .ogpsr-status') : $rowParts.filter('.ogpsr-pdf-status');
+            var $spinner = isTable ? $rowContainer.find('.spinner, .ogpsr-spinner') : $rowParts.filter('.ogpsr-pdf-title').find('.spinner, .ogpsr-spinner');
+            var $dot = isTable ? $rowContainer.find('.ogpsr-dot') : $rowParts.filter('.ogpsr-pdf-title').find('.ogpsr-dot');
+            var $downloadLink = isTable ? $rowContainer.find('.ogpsr-download-link') : $rowParts.filter('.ogpsr-pdf-actions').find('.ogpsr-download-link');
 
             
 
@@ -331,26 +334,95 @@
             }
         });
 
-        // Open Privacy Policy & Retention Disclosures Modal
-        $(document).on('click', '.ogpsr-read-privacy-policy-btn', function (e) {
-            e.preventDefault();
-            $('#ogpsr-privacy-policy-modal').removeClass('ogpsr-hidden').fadeIn(150);
-        });
-
-        // Close Privacy Policy Modal
-        $(document).on('click', '.ogpsr-close-privacy-modal-btn', function (e) {
-            e.preventDefault();
+        // Privacy & terms pop-up: opens by itself until this user has accepted, afterwards only with its button.
+        var $termsOpener = $();
+        function openPrivacyModal() {
+            var $modal = $('#ogpsr-privacy-policy-modal');
+            $modal.removeClass('ogpsr-hidden').fadeIn(150);
+            $modal.find('.ogpsr-modal-close').trigger('focus');
+        }
+        function closePrivacyModal() {
             $('#ogpsr-privacy-policy-modal').fadeOut(150, function () {
                 $(this).addClass('ogpsr-hidden');
             });
+            $termsOpener.trigger('focus');
+        }
+        $(document).on('click', '.ogpsr-read-privacy-policy-btn', function (e) {
+            e.preventDefault();
+            $termsOpener = $(this);
+            openPrivacyModal();
+        });
+        $(document).on('click', '.ogpsr-close-privacy-modal-btn', function (e) {
+            e.preventDefault();
+            closePrivacyModal();
         });
         $(document).on('click', '#ogpsr-privacy-policy-modal', function (e) {
             if ($(e.target).is('#ogpsr-privacy-policy-modal')) {
-                $(this).fadeOut(150, function () {
-                    $(this).addClass('ogpsr-hidden');
-                });
+                closePrivacyModal();
             }
         });
+        $(document).on('keydown', '#ogpsr-privacy-policy-modal', function (e) {
+            if ('Escape' === e.key) {
+                e.preventDefault();
+                closePrivacyModal();
+            } else if ('Enter' === e.key && $(e.target).is('#ogpsr-terms-accept-checkbox')) {
+                e.preventDefault(); // Enter would submit the settings form around the pop-up.
+            } else if ('Tab' === e.key) {
+                var $focusable = $(this).find('a[href], button:not([disabled]), input:not([disabled])').filter(':visible');
+                var first = $focusable.get(0);
+                var last = $focusable.get($focusable.length - 1);
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+        // The checkbox is not a setting: its events are stopped before WooCommerce reports unsaved changes.
+        ['change', 'input'].forEach(function (type) {
+            document.addEventListener(type, function (e) {
+                if (e.target && 'ogpsr-terms-accept-checkbox' === e.target.id) {
+                    e.stopPropagation();
+                    $('.ogpsr-accept-terms-btn').prop('disabled', !e.target.checked);
+                }
+            }, true);
+        });
+        $(document).on('click', '.ogpsr-accept-terms-btn', function (e) {
+            e.preventDefault();
+            var $btn = $(this);
+            var $checkbox = $('#ogpsr-terms-accept-checkbox');
+            var $status = $('.ogpsr-terms-accept-status');
+            if ($checkbox.prop('disabled')) {
+                closePrivacyModal(); // Accepted earlier.
+                return;
+            }
+            if (!$checkbox.prop('checked')) {
+                return;
+            }
+            $btn.prop('disabled', true);
+            $status.removeClass('is-error').text(ogpsr_admin_data.strings.saving);
+            $.post(ogpsr_admin_data.ajax_url, {
+                action: 'ogpsr_accept_terms',
+                nonce: $('#ogpsr-privacy-policy-modal').data('nonce')
+            }).done(function (response) {
+                if (response && response.success) {
+                    $checkbox.prop('disabled', true);
+                    $status.text(response.data.message);
+                    closePrivacyModal();
+                } else {
+                    $status.addClass('is-error').text((response && response.data && response.data.message) || ogpsr_admin_data.strings.terms_save_error);
+                }
+            }).fail(function () {
+                $status.addClass('is-error').text(ogpsr_admin_data.strings.terms_save_error);
+            }).always(function () {
+                $btn.prop('disabled', false);
+            });
+        });
+        if ('yes' === $('#ogpsr-privacy-policy-modal').data('auto-open')) {
+            openPrivacyModal();
+        }
 
         // Apply Granular Sync Selection
         $(document).on('click', '.ogpsr-sync-confirm-btn', function () {
@@ -467,6 +539,11 @@
                 if (response.success) {
                     var successMsg = (response.data && response.data.message) ? response.data.message : ogpsr_admin_data.strings.saved;
                     $status.addClass('success').text(successMsg);
+                    // Keep the "Customer Details Visibility" warning in step with the saved choice.
+                    if (response.data && typeof response.data.customer_details_warning === 'string') {
+                        var cdWarning = response.data.customer_details_warning;
+                        $('.ogpsr-customer-details-warning').toggleClass('ogpsr-hide', cdWarning === '').find('p').text(cdWarning);
+                    }
                     if (typeof updateLivePreview === 'function' && $('#ogpsr-live-preview').length) updateLivePreview();
                 } else {
                     var errorMsg = (response.data && response.data.message) ? response.data.message : ogpsr_admin_data.strings.error;

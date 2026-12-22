@@ -4,11 +4,11 @@
  * Plugin Name:       SemiAuto Invoicing – PDF Invoices, Receipts & E-Invoicing for WooCommerce
  * Plugin URI:        https://ouraglobal.ae/semiauto-invoicing/
  * Description:       WooCommerce PDF invoices, packing slips, credit notes & thermal POS receipts, plus Peppol, XRechnung, ZUGFeRD & Factur-X e-invoicing.
- * Version:           8.6.7
+ * Version:           8.7.0
  * Author:            ouraglobal
  * Contributors:      salmansh169
  * Author URI:        https://ouraglobal.ae/
- * License:           PL-3.0-or-later
+ * License:           GPL-3.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0-standalone.html
  * Text Domain:       semiauto-invoicing
  * Requires at least: 6.0
@@ -92,7 +92,7 @@ if ( function_exists( 'ogpsr_fs' ) ) {
     } );
     // Define core constants
     if ( !defined( 'OG_PSR_VERSION' ) ) {
-        define( 'OG_PSR_VERSION', '8.6.7' );
+        define( 'OG_PSR_VERSION', '8.7.0' );
     }
     if ( !defined( 'OG_PSR_PATH' ) ) {
         define( 'OG_PSR_PATH', plugin_dir_path( __FILE__ ) );

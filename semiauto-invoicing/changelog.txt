@@ -1,5 +1,78 @@
 == Changelog ==
 
+= 8.7.0 =
+[//]: # fs_premium_only_begin
+* Premium: Fix: when shop and buyer are in the same country, the e-invoice format the buyer chooses at checkout and the German Leitweg-ID now decide the e-invoice, as they already did for buyers abroad (with dynamic routing on). The classic checkout starts on your own format, and a Leitweg-ID selects XRechnung. National formats stay in place: FatturaPA, KSeF, Facturae, and Factur-X for French invoices to which the e-invoicing reform or Chorus Pro applies.
+* Premium: Fix: an additional e-invoice format created in the order box ("Generate XML") is always listed as additional. Until now the first one, or another Factur-X level, became the main e-invoice of the order, and the shop's own format was then not created automatically.
+* Premium: Fix: an e-invoice edited by hand in the order box is saved in the file of its own row (until now always in the main e-invoice), also right after it was created. "Cancel" discards the changes, and an e-invoice that was already sent can no longer be edited.
+* Premium: Fix: every e-invoice in the order box carries the label of its own format (ZUGFeRD with XRechnung, PINT OM, KSeF, FatturaPA and Facturae showed the label of another format).
+* Premium: Fix: "Regenerate" on an additional format renews that file in its own format and Factur-X level (until now always EN 16931), also right after it was created. The same holds for credit notes.
+* Premium: Fix: the main e-invoice of an order and e-invoices that were already sent can no longer be deleted from the order box; they are kept for the legal retention period.
+* Premium: Fix: when an e-invoice is refused in the "Generate XML" window, the window marks the field to correct in red and offers it in more cases, for example your Peppol ID or the scheme of your company registration number. The scheme can be left empty when your register has none, such as the German commercial register.
+* Premium: Fix: XRechnung accepts your contact e-mail as your electronic address when you have no Peppol ID, as the standard allows.
+* Premium: Fix: "Regenerate Primary Profile" in the order box works after choosing another main e-invoice format; the former format stays as an additional file.
+* Premium: Fix: a refund restored for an issued credit note keeps all e-invoice formats of that credit note in the order box.
+* Premium: Fix: the "Download" button of a credit note in the order box has the same size as the other buttons.
+* Premium: Order e-mails to you and to your customer show the invoicing details of the order (e.g. Peppol ID, tax ID, e-invoice format, PO number), now also for orders from the classic checkout, with your later corrections from the order box and only with the fields that apply to the buyer.
+* Premium: The order received page and My Account show the customer the same invoicing details as the order e-mails, for the block and the classic checkout, with your later corrections from the order box.
+* Premium: When you correct invoicing details in the order box, a private order note records the old and the new value.
+* Premium: Fix: the EU reverse charge is offered at checkout only to buyers in another EU country. Older orders from your own country that claimed it although VAT was charged can now get their e-invoice.
+* Premium: Fix: classic checkout: a saved tax ID or Peppol ID is filled in only for the country it belongs to, and the buyer reference and the French engagement number of an earlier order are no longer filled in.
+* Premium: Fix: classic checkout: the state of the country chosen before is no longer kept in the address of a country without states.
+* Premium: Fix: block checkout: the shipping GLN is kept when the shipping address differs from the billing address, and a GLN with a wrong check digit is refused, as in the classic checkout. The classic checkout no longer uses the GLN of an earlier order for an order that goes to the billing address.
+* Premium: Fix: the e-invoice format field has the same name in the block and the classic checkout, and the order e-mails no longer show an answer about Peppol delivery to buyers who were not asked.
+* Free: The e-mail that sends a document to the customer also shows the billing and shipping address of the order.
+* Premium: Fix: clearer texts in the order box: a cancelled invoice is no longer called a draft, after saving a delivery date the message says that the date was saved even when the e-invoice is refused, and the routing notice names another billing country only when there is one.
+[//]: # fs_premium_only_end
+* Free: Maintenance release: the free features are unchanged.
+
+= 8.6.9 =
+[//]: # fs_premium_only_begin
+* Premium: Fix: "Save changes" on the StoreCove and A-Cube pages saves that page. Until now the fields of the page were not stored, and the general gateway settings were reset. Please check them once in Peppol Gateways > General Settings: active gateways, fallback, sending moment and manual approval of edited invoices.
+* Premium: Fix: the final invoice names the advance invoices and deducts them with their tax, also when the order is paid, corrected or replaced; the e-invoice refers to them.
+* Premium: Fix: every "Download" button in the order box gives the file of its own row (until now always the main format).
+* Premium: Fix: the "Generate XML" window preselects the tax treatment that fits the order, for example for exports and EU business customers.
+* Premium: Fix: credit notes print the unit price, and their order reference, barcode and QR code name the original order.
+* Premium: Fix: the credit note row in the order box shows the result and the download button without reloading the page.
+* Premium: Fix: "Enable Company Name Field" also works in the block checkout.
+* Premium: Fix: in the classic checkout the fields of a country (France, UAE, Australia, New Zealand, Japan, Malaysia, Iceland, Oman) appear when the buyer chooses that country, the buyer's choices are stored once as chosen, and the e-invoice note no longer covers the name fields.
+* Premium: Fix: credit notes list the refunded shipping, fees and other amounts, so the rows add up to the credited total. A refund of only the shipping or a fee no longer lists the products of the order.
+* Premium: Fix: an e-invoice that could not be sent by hand leaves an order note with the reason.
+* Premium: Fix: an invoice or credit note number is stored once when two parts of the shop open the same order at the same time.
+* Premium: An order set to "Refunded" now also gets its credit note as an e-invoice, with the items and tax of the order, also after an earlier partial refund.
+* Premium: Fix: when an order is set to "Refunded" after an earlier partial refund, the credit note PDF lists only the items and tax that were still open.
+* Premium: Fix: the accountant's export shows the tax of credit notes of orders set to "Refunded" (until now 0.00).
+* Premium: Fix: the PDF credit note of a cancelled summary invoice is titled as a credit note and shows its number, the summary invoice it cancels and the shipping amount (until now "TAX INVOICE #0"). It states no refund, because nothing is paid back. The e-invoice was already correct.
+* Premium: Fix: PDFs no longer print "PO #: NA" when an order has no purchase order number.
+* Premium: Fix: the payment reference of that credit note is its own number (until now "0"), in the PDF and in the e-invoice.
+* Premium: Fix: a barcode with an order URL or a long custom text could not be scanned, and its text ran behind the QR code. The order number is now printed instead; short texts are unchanged. Use the QR code for links.
+* Free: New: the settings pages warn when "Customer Details Visibility" leaves the customer's name or address off the documents.
+* Free: Fix: on mid-size screens and phones, settings fields, buttons and multi-selects ran past their card and under the live preview. Labels now sit above the fields when the settings column is narrow.
+* Premium: Fix: the XML live preview failed with "This order is invoiced on the customer's periodic summary invoice" when the newest order was on a summary invoice. It now previews the newest order that has an e-invoice of its own.
+* Premium: Fix: document retention: the Malaysian profile keeps documents for 7 years as its label says (until now 10 when no years were entered), choosing Australia & New Zealand fills in 7 years, and an empty "Retention Period (Years)" uses the period of the legal profile.
+* Premium: Fix: with the e-invoice trigger "Manual Only", issuing an invoice no longer creates the e-invoice in countries whose numbers are taken at issue (France, Spain, Norway).
+* Premium: Fix: Italian FatturaPA, Polish KSeF and Spanish Facturae e-invoices no longer ask for your own Peppol ID; these formats do not use one.
+* Premium: Fix: the New Zealand GST number is asked only of buyers in New Zealand, and an order from abroad is no longer called "Domestic order" in the order box.
+[//]: # fs_premium_only_end
+* Free: The privacy pop-up in the settings has a checkbox "I have read the privacy and data retention policy above". Each user confirms once; afterwards it opens only with its button.
+* Free: Fix: the privacy pop-up opened by itself on every visit to the Storage and Status & Diagnostics tabs.
+* Free: Fix: long buttons in the settings no longer run out of their card on phones.
+* Free: If the server stops while the documents of an order are being created, they are created about 10 minutes later and an order note tells you. If that fails three times, you get the "Invoicing problem" notice.
+* Free: Fix: invoices of taxed orders still show the tax row when taxes are switched off in WooCommerce later.
+
+= 8.6.8 =
+[//]: # fs_premium_only_begin
+* Premium: Fix: barcodes and QR codes are printed on invoices, receipts and packing slips. The PDF showed only the text below them, although the live preview showed the codes.
+* Premium: Fix: QR codes with more than 106 characters can be scanned, including the Spanish VERI*FACTU and Polish KSeF codes. An address that is too long for a QR code is no longer shortened without notice: no QR code is printed and the log says why.
+* Premium: Fix: the "QR Code Size" setting applies to every size (above 80 pixels it had no effect), and the VERI*FACTU code is printed 30 to 40 mm wide on invoices and receipts.
+* Premium: Fix: "Send email to customer" on a credit note sends it to the customer of the refunded order, named as a credit note. Until now the shop saw a technical error and nothing was sent.
+* Premium: Fix: when an e-invoice is refused, the order screen says which rule applies, what is missing and where to enter it, instead of pointing to the system log.
+* Premium: Fix: the tax overview in the order box keeps the VAT WooCommerce recorded when a tax treatment is chosen without its rate, and shows "Rate unknown" instead of 0 % when a tax rate was deleted.
+* Premium: The VAT breakdown on EU invoices names reduced rates "Reduced rate" instead of "Standard rate"; the e-invoice itself is unchanged.
+* Premium: PDFs made before this update keep their content: click "Regenerate" in the order to print the codes. Issued invoices are never changed.
+[//]: # fs_premium_only_end
+* Free: Maintenance release: the free features are unchanged.
+
 = 8.6.7 =
 [//]: # fs_premium_only_begin
 * Premium: One choice for automation in the setup guide: "Automatic" creates, issues and e-mails invoices and credit notes and creates the e-invoice; "I decide each time" leaves every step to you. Settings you saved before stay as they are, and the last page shows what happens by itself.

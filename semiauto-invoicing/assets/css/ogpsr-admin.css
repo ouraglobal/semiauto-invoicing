@@ -1086,6 +1086,75 @@ table.form-table tr:has(.ogpsr-compact-showcase-banner) td {
     box-sizing: border-box;
 }
 
+/* Narrow settings column (the preview stays beside it on mid-size screens): each label sits above its field,
+   so wide fields (multi-selects, logo upload) never run under the preview. Wide columns keep the two-column table. */
+.ogpsr-admin-split-layout:not(.ogpsr-showcase-active-tab)>.ogpsr-admin-settings-column {
+    container-type: inline-size;
+    container-name: ogpsr-settings;
+}
+
+@container ogpsr-settings (max-width: 720px) {
+    .ogpsr-admin-settings-column>table.form-table,
+    .ogpsr-admin-settings-column>table.form-table>tbody,
+    .ogpsr-admin-settings-column>table.form-table>tbody>tr,
+    .ogpsr-admin-settings-column>table.form-table>tbody>tr>th,
+    .ogpsr-admin-settings-column>table.form-table>tbody>tr>td {
+        display: block;
+        width: auto;
+    }
+
+    .ogpsr-admin-settings-column>table.form-table>tbody>tr>th {
+        padding: 16px 0 6px;
+    }
+
+    .ogpsr-admin-settings-column>table.form-table>tbody>tr>td {
+        padding: 0 0 12px;
+    }
+
+    .ogpsr-admin-settings-column>table.form-table td :is(input:not([type="checkbox"], [type="radio"]), select, textarea, .select2-container) {
+        max-width: 100%;
+    }
+
+    .ogpsr-admin-settings-column>table.form-table td img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Button rows (e.g. logo upload / remove) and text-plus-button cards wrap instead of running past the card. */
+    .ogpsr-admin-settings-column>table.form-table td .ogpsr-flex-align-center,
+    .ogpsr-admin-settings-column .ogpsr-flex-between {
+        flex-wrap: wrap;
+    }
+
+    .ogpsr-admin-settings-column .ogpsr-flex-between>* {
+        min-width: 0;
+    }
+
+    /* Long button labels break onto a second line. */
+    .ogpsr-admin-settings-column>table.form-table td .button,
+    .ogpsr-admin-settings-column .ogpsr-flex-between .button {
+        white-space: normal;
+        height: auto;
+        max-width: 100%;
+        line-height: 1.4;
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    /* Long chosen items in a multi-select (e.g. "A4 Documents (Invoices & Credit Notes)") wrap inside the box. */
+    .ogpsr-admin-settings-column>table.form-table td .select2-selection__choice {
+        white-space: normal;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* WooCommerce sizes enhanced selects with an inline width; the narrow column needs them full width. */
+    .ogpsr-admin-settings-column>table.form-table td .select2-container {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+}
+
 /* -------------------------------------------------------
    Settings sections as white cards.
    WooCommerce prints each section as h2 + description + table.form-table;
@@ -1779,6 +1848,75 @@ table.form-table tr:has(.ogpsr-compact-showcase-banner) td {
     padding: 2px 6px;
     border-radius: 4px;
     font-size: 12px;
+}
+
+.ogpsr-modal-backdrop.ogpsr-hidden {
+    display: none;
+}
+
+.ogpsr-privacy-modal-footer {
+    flex-wrap: wrap;
+}
+
+.ogpsr-terms-accept {
+    flex: 1 0 100%;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+.ogpsr-terms-accept label {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-right: 8px;
+    font-weight: 600;
+}
+
+.ogpsr-terms-accept input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 1px 0 0;
+}
+
+.ogpsr-terms-accept-status {
+    margin: 4px 0 0;
+    color: #64748b;
+}
+
+.ogpsr-terms-accept-status:empty {
+    display: none;
+}
+
+.ogpsr-terms-accept-status.is-error {
+    color: #dc2626;
+}
+
+/* Narrow screens: long button texts wrap instead of running out of their card. */
+@media (max-width: 782px) {
+    .wp-core-ui .ogpsr-tools-flex .button,
+    .wp-core-ui .ogpsr-privacy-modal-footer .button {
+        height: auto;
+        min-height: 42px;
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 8px 16px;
+        line-height: 1.4;
+        white-space: normal;
+        text-align: left;
+    }
+
+    .ogpsr-tools-flex .button .dashicons {
+        flex-shrink: 0;
+    }
+
+    .ogpsr-compliance-disclaimer-card .ogpsr-flex-between {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .ogpsr-privacy-modal-body {
+        max-height: 50vh;
+        padding: 16px;
+    }
 }
 
 .ogpsr-logo-preview-wrapper.ogpsr-hide,

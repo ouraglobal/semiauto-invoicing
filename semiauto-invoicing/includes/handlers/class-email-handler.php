@@ -340,7 +340,7 @@ class OG_PSR_Email_Handler {
      * @param int    $document_id Order or refund ID.
      * @return string
      */
-    private static function get_format_label( $format, $document_id ) {
+    public static function get_format_label( $format, $document_id ) {
         $labels = array(
             'thermal'   => __( 'Thermal receipt', 'semiauto-invoicing' ),
             'a4'        => __( 'A4 invoice', 'semiauto-invoicing' ),

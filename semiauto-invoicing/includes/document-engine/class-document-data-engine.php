@@ -571,7 +571,8 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                     $total = (float) (( method_exists( $item, 'get_total' ) ? $item->get_total() : 0 ));
                     $subtotal = (float) (( method_exists( $item, 'get_subtotal' ) ? $item->get_subtotal() : 0 ));
                     $tax = (float) (( method_exists( $item, 'get_total_tax' ) ? $item->get_total_tax() : 0 ));
-                    $unit_price = ( $qty > 0 ? $subtotal / $qty : 0 );
+                    // Quantity and subtotal can both be recorded as negative; their quotient is the price of one unit.
+                    $unit_price = ( abs( $qty ) > 0 ? $subtotal / $qty : 0 );
                     $meta_strings = array();
                     if ( method_exists( $item, 'get_formatted_meta_data' ) ) {
                         foreach ( $item->get_formatted_meta_data( '_' ) as $meta_id => $meta ) {
@@ -659,6 +660,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             // Fetch WooCommerce Native Order Item Totals (Order Details & Email Exact Parity)
             $raw_item_totals = ( method_exists( $order, 'get_order_item_totals' ) ? $order->get_order_item_totals() : array() );
             $order_item_totals = array();
+            $raw_item_totals = self::add_missing_tax_rows( $raw_item_totals, $order );
             // Tax rows keep WooCommerce's order and wording; only the recorded rate is added to their label.
             $order_tax_rates = self::get_order_tax_rates( $order );
             $tax_row_percents = array();
@@ -977,6 +979,48 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 return $m[1] . '-' . $m[2] . '-' . $m[3];
             }
             return '';
+        }
+
+        /**
+         * WooCommerce leaves the tax rows out of the totals when taxes are switched off in its settings. An order that was
+         * placed while they were on keeps its tax, so its rows are added: without them the totals do not add up.
+         *
+         * @param array             $rows  Rows of WC_Order::get_order_item_totals().
+         * @param WC_Abstract_Order $order Order or refund.
+         * @return array
+         */
+        private static function add_missing_tax_rows( $rows, $order ) {
+            if ( !is_array( $rows ) || !isset( $rows['order_total'] ) || !$order instanceof WC_Order || wc_tax_enabled() || 'incl' === get_option( 'woocommerce_tax_display_cart' ) || 0.0 === (float) $order->get_total_tax() ) {
+                return $rows;
+            }
+            $tax_rows = array();
+            if ( 'itemized' === get_option( 'woocommerce_tax_total_display' ) ) {
+                foreach ( $order->get_tax_totals() as $code => $tax ) {
+                    $tax_rows[sanitize_title( $code )] = array(
+                        'label' => $tax->label . ':',
+                        'value' => $tax->formatted_amount,
+                    );
+                }
+            } else {
+                $tax_rows['tax'] = array(
+                    'label' => WC()->countries->tax_or_vat() . ':',
+                    'value' => wc_price( $order->get_total_tax(), array(
+                        'currency' => $order->get_currency(),
+                    ) ),
+                );
+            }
+            $position = (int) array_search( 'order_total', array_keys( $rows ), true );
+            return array_slice(
+                $rows,
+                0,
+                $position,
+                true
+            ) + $tax_rows + array_slice(
+                $rows,
+                $position,
+                null,
+                true
+            );
         }
 
         /**

@@ -14,6 +14,17 @@ final class OG_PSR_Document_Trigger_Manager {
      */
     const REFRESH_HOOK = 'ogpsr_refresh_documents';
 
+    /**
+     * Scheduled action that creates the documents a status change should have created. A server that ends the request
+     * early (too much work at once, a time or memory limit) reports nothing, so the result is checked later.
+     */
+    const CHECK_HOOK = 'ogpsr_check_documents';
+
+    /**
+     * Attempts to create a missing document before the shop is told.
+     */
+    private const CHECK_ATTEMPTS = 3;
+
     private const DOCUMENT_SETTINGS = array(
         'thermal'   => 'ogpsr_thermal_generation_trigger',
         'a4'        => 'ogpsr_a4_generation_trigger',
@@ -24,6 +35,22 @@ final class OG_PSR_Document_Trigger_Manager {
      * Register hooks dynamically based on store settings
      */
     public static function init() {
+        $statuses = array();
+        foreach ( self::DOCUMENT_SETTINGS as $setting_key ) {
+            $statuses[] = sanitize_key( OG_PSR_Settings::get( $setting_key, '' ) );
+        }
+        // Planned before anything is created (priority 1), so the check also runs when the request ends early.
+        foreach ( array_unique( array_filter( $statuses ) ) as $status ) {
+            add_action( 'woocommerce_order_status_' . $status, static function ( $order_id ) use($status) {
+                self::plan_check( $order_id, $status );
+            }, 1 );
+        }
+        add_action(
+            self::CHECK_HOOK,
+            array(__CLASS__, 'check_documents'),
+            10,
+            3
+        );
         foreach ( self::DOCUMENT_SETTINGS as $document_type => $setting_key ) {
             $status = sanitize_key( OG_PSR_Settings::get( $setting_key, '' ) );
             if ( '' === $status ) {
@@ -62,6 +89,7 @@ final class OG_PSR_Document_Trigger_Manager {
         if ( !$order instanceof WC_Order || !$order->has_status( 'pending' ) ) {
             return;
         }
+        self::plan_check( $order->get_id(), 'pending' );
         foreach ( self::DOCUMENT_SETTINGS as $document_type => $setting_key ) {
             if ( 'pending' === OG_PSR_Settings::get( $setting_key, '' ) && '' === OG_PSR_PDF_Generator::get_customer_file( $order, $document_type ) ) {
                 self::generate_document( $order->get_id(), $document_type );
@@ -118,6 +146,92 @@ final class OG_PSR_Document_Trigger_Manager {
             return array();
         }
         return array_filter( array_keys( self::DOCUMENT_SETTINGS ), static fn( $document_type ) => OG_PSR_PDF_Generator::is_format_enabled( $document_type ) && OG_PSR_PDF_Generator::needs_refresh( $order, $document_type ) );
+    }
+
+    /**
+     * Plans the check of the documents a status change creates.
+     *
+     * @param int    $order_id Order ID.
+     * @param string $status   Order status that creates the documents.
+     * @param int    $attempt  Attempt, starting at 1.
+     */
+    private static function plan_check( $order_id, $status, $attempt = 1 ) {
+        if ( !function_exists( 'as_schedule_single_action' ) || !did_action( 'action_scheduler_init' ) ) {
+            return;
+        }
+        $args = array((int) $order_id, (string) $status, (int) $attempt);
+        if ( false === as_next_scheduled_action( self::CHECK_HOOK, $args, 'semiauto-invoicing' ) ) {
+            as_schedule_single_action(
+                time() + (( 1 === $attempt ? 10 * MINUTE_IN_SECONDS : HOUR_IN_SECONDS )),
+                self::CHECK_HOOK,
+                $args,
+                'semiauto-invoicing'
+            );
+        }
+    }
+
+    /**
+     * Creates the documents that are missing although a status change should have created them, and tells the shop in an
+     * order note. After the last attempt a document that is still missing is reported like any other failed document.
+     *
+     * @param int    $order_id Order ID.
+     * @param string $status   Order status that should have created them.
+     * @param int    $attempt  Attempt, starting at 1.
+     */
+    public static function check_documents( $order_id, $status, $attempt = 1 ) {
+        $order = wc_get_order( $order_id );
+        if ( !$order instanceof WC_Order || OG_PSR_PDF_Generator::is_personal_data_erased( $order ) || !$order->has_status( $status ) && $order->has_status( array(
+            'cancelled',
+            'failed',
+            'refunded',
+            'trash'
+        ) ) ) {
+            return;
+        }
+        $missing = self::get_missing_documents( $order, $status );
+        // The next attempt is planned first: the server may end this one early as well.
+        if ( !empty( $missing ) && $attempt < self::CHECK_ATTEMPTS ) {
+            self::plan_check( $order_id, $status, $attempt + 1 );
+        }
+        foreach ( $missing as $document_type ) {
+            self::generate_document( (int) $order_id, $document_type );
+        }
+        $order = wc_get_order( $order_id );
+        $still_missing = self::get_missing_documents( $order, $status );
+        $created = array();
+        foreach ( array_diff( $missing, $still_missing ) as $document_type ) {
+            $created[] = OG_PSR_Email_Handler::get_format_label( $document_type, (int) $order_id );
+        }
+        if ( !empty( $created ) ) {
+            $order->add_order_note( sprintf( 
+                /* translators: 1: list of documents, 2: order status */
+                __( 'Created later: %1$s. They were missing after the order status changed to "%2$s", for example because the server stopped the request. Please check that the customer received the e-mail.', 'semiauto-invoicing' ),
+                implode( ', ', $created ),
+                wc_get_order_status_name( $status )
+             ) );
+        }
+        if ( $attempt >= self::CHECK_ATTEMPTS ) {
+            foreach ( $still_missing as $document_type ) {
+                OG_PSR_PDF_Generator::report_failure( (int) $order_id, $document_type, __( 'The document is still missing after several attempts. Open the order and click "Generate".', 'semiauto-invoicing' ) );
+            }
+        }
+    }
+
+    /**
+     * Documents set to an order status that do not exist. One that is withheld or not allowed is not missing.
+     *
+     * @param WC_Order $order  Order.
+     * @param string   $status Order status.
+     * @return string[]
+     */
+    private static function get_missing_documents( $order, $status ) {
+        $missing = array();
+        foreach ( self::DOCUMENT_SETTINGS as $document_type => $setting_key ) {
+            if ( sanitize_key( OG_PSR_Settings::get( $setting_key, '' ) ) === $status && OG_PSR_PDF_Generator::is_format_enabled( $document_type ) && OG_PSR_PDF_Generator::is_generation_allowed( $order, $document_type ) && '' === OG_PSR_PDF_Generator::get_customer_file( $order, $document_type ) && !('a4' === $document_type && (bool) apply_filters( 'ogpsr_a4_invoice_withheld', false, $order )) ) {
+                $missing[] = $document_type;
+            }
+        }
+        return $missing;
     }
 
     /**

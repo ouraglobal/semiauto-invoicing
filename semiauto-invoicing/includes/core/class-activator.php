@@ -61,6 +61,7 @@ class OG_PSR_Activator {
             // One problem email is planned at a time.
             as_unschedule_action( 'ogpsr_send_problem_email' );
             as_unschedule_all_actions( 'ogpsr_refresh_documents' );
+            as_unschedule_all_actions( 'ogpsr_check_documents' );
         }
     }
 
@@ -225,6 +226,14 @@ class OG_PSR_Activator {
                 $km[8]
             ) );
         }
+        // 3b. Delete the acceptance of the terms stored for each admin user.
+        delete_metadata(
+            'user',
+            0,
+            'ogpsr_terms_accepted',
+            '',
+            true
+        );
         // 4. Files: the documents are business records with a legal retention period, so they stay on the server (with the
         // files that protect their folders). Only temporary files are deleted.
         $upload_dir = wp_upload_dir();

@@ -13,6 +13,59 @@ if ( !defined( 'ABSPATH' ) ) {
 if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
     class OG_PSR_Settings_AJAX {
         /**
+         * User meta key: when this user accepted the terms in the privacy pop-up (Unix time).
+         */
+        const TERMS_META = 'ogpsr_terms_accepted';
+
+        /**
+         * When the current user accepted the terms.
+         *
+         * @return int Unix time, 0 when not accepted yet.
+         */
+        public static function get_terms_accepted_time() {
+            return absint( get_user_meta( get_current_user_id(), self::TERMS_META, true ) );
+        }
+
+        /**
+         * The line below the checkbox.
+         *
+         * @param int $accepted_at Unix time, 0 when not accepted yet.
+         * @return string
+         */
+        public static function get_terms_accepted_text( $accepted_at ) {
+            if ( !$accepted_at ) {
+                return '';
+            }
+            /* translators: %s: date */
+            return sprintf( __( 'Confirmed on %s.', 'semiauto-invoicing' ), wp_date( get_option( 'date_format' ), $accepted_at ) );
+        }
+
+        /**
+         * AJAX: the current user confirms having read the privacy and retention policy, so the pop-up no longer opens by itself.
+         */
+        public static function accept_terms_ajax() {
+            check_ajax_referer( 'ogpsr_accept_terms_nonce', 'nonce' );
+            if ( !current_user_can( 'manage_woocommerce' ) ) {
+                wp_send_json_error( array(
+                    'message' => __( 'Insufficient permissions.', 'semiauto-invoicing' ),
+                ) );
+            }
+            // The first acceptance counts: a second click never changes its date.
+            if ( !self::get_terms_accepted_time() ) {
+                update_user_meta( get_current_user_id(), self::TERMS_META, time() );
+            }
+            $accepted_at = self::get_terms_accepted_time();
+            if ( !$accepted_at ) {
+                wp_send_json_error( array(
+                    'message' => __( 'Your confirmation could not be saved. Please try again.', 'semiauto-invoicing' ),
+                ) );
+            }
+            wp_send_json_success( array(
+                'message' => self::get_terms_accepted_text( $accepted_at ),
+            ) );
+        }
+
+        /**
          * AJAX Save Handler — processes settings without a full page refresh.
          */
         public static function ajax_save_settings() {
@@ -53,7 +106,8 @@ if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
             // Log Pulse
             OG_PSR_Logger::info( __( 'Settings updated by administrator.', 'semiauto-invoicing' ) );
             wp_send_json_success( array(
-                'message' => $saved_msg,
+                'message'                  => $saved_msg,
+                'customer_details_warning' => ( class_exists( 'OG_PSR_Settings_Helpers' ) ? OG_PSR_Settings_Helpers::get_customer_details_warning() : '' ),
             ) );
         }
 
@@ -143,7 +197,12 @@ if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
                         throw new Exception(__( 'Invalid format specified.', 'semiauto-invoicing' ));
                 }
                 if ( is_wp_error( $file_path ) ) {
-                    throw new Exception($file_path->get_error_message());
+                    // A refusal says what is missing and where to enter it: the shop sees that text, not a hint to the log.
+                    OG_PSR_Logger::error( 'OGPSR Regenerate Error: ' . $file_path->get_error_message(), $order_id );
+                    $reason = trim( html_entity_decode( wp_strip_all_tags( $file_path->get_error_message() ), ENT_QUOTES, 'UTF-8' ) );
+                    wp_send_json_error( array(
+                        'message' => ( '' !== $reason ? $reason : __( 'Document regeneration failed. Please check the system log for details.', 'semiauto-invoicing' ) ),
+                    ) );
                 }
                 global $wp_filesystem;
                 if ( empty( $wp_filesystem ) ) {

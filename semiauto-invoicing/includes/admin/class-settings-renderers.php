@@ -226,9 +226,17 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
             }
             $rendered = true;
             $policy_html = ( class_exists( 'OG_PSR_Privacy' ) ? OG_PSR_Privacy::get_privacy_policy_html() : '' );
+            $accepted_at = OG_PSR_Settings_AJAX::get_terms_accepted_time();
+            // Opens by itself (ogpsr-admin.js) only until this user has confirmed; afterwards only the button opens it.
             ?>
-			<div id="ogpsr-privacy-policy-modal" class="ogpsr-modal-backdrop ogpsr-hidden">
-				<div class="ogpsr-sync-modal ogpsr-privacy-modal" role="dialog" aria-modal="true">
+			<div id="ogpsr-privacy-policy-modal" class="ogpsr-modal-backdrop ogpsr-hidden" data-auto-open="<?php 
+            echo esc_attr( ( $accepted_at ? 'no' : 'yes' ) );
+            ?>" data-nonce="<?php 
+            echo esc_attr( wp_create_nonce( 'ogpsr_accept_terms_nonce' ) );
+            ?>">
+				<div class="ogpsr-sync-modal ogpsr-privacy-modal" role="dialog" aria-modal="true" aria-label="<?php 
+            esc_attr_e( 'Privacy & Data Retention Policy', 'semiauto-invoicing' );
+            ?>">
 					<div class="ogpsr-modal-header">
 						<div class="ogpsr-modal-header-icon">
 							<span class="dashicons dashicons-shield"></span>
@@ -252,7 +260,22 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
             ?>
 						</div>
 					</div>
-					<div class="ogpsr-modal-footer ogpsr-flex-between">
+					<div class="ogpsr-modal-footer ogpsr-flex-between ogpsr-privacy-modal-footer">
+						<div class="ogpsr-terms-accept">
+							<label for="ogpsr-terms-accept-checkbox">
+								<input type="checkbox" id="ogpsr-terms-accept-checkbox" <?php 
+            checked( $accepted_at > 0 );
+            ?> <?php 
+            disabled( $accepted_at > 0 );
+            ?> />
+								<?php 
+            esc_html_e( 'I have read the privacy and data retention policy above', 'semiauto-invoicing' );
+            ?>
+							</label>
+							<p class="ogpsr-terms-accept-status" role="status"><?php 
+            echo esc_html( OG_PSR_Settings_AJAX::get_terms_accepted_text( $accepted_at ) );
+            ?></p>
+						</div>
 						<a href="<?php 
             echo esc_url( admin_url( 'options-privacy.php?tab=policyguide' ) );
             ?>" target="_blank" class="button button-secondary">
@@ -261,7 +284,9 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
             esc_html_e( 'Open in WP Privacy Guide', 'semiauto-invoicing' );
             ?>
 						</a>
-						<button type="button" class="button button-primary ogpsr-close-privacy-modal-btn">
+						<button type="button" class="button button-primary ogpsr-accept-terms-btn" <?php 
+            disabled( 0 === $accepted_at );
+            ?>>
 							<?php 
             esc_html_e( 'Done', 'semiauto-invoicing' );
             ?>

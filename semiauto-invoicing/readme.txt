@@ -1,20 +1,20 @@
-=== SemiAuto Invoicing – PDF Invoices, Receipts & E-Invoicing for WooCommerce ===
+=== SemiAuto Invoicing – PDF Invoices, Packing Slips, Thermal Receipts & E-Invoicing for WooCommerce ===
 Contributors: ouraglobal, salmansh169
-Tags: pdf invoice, packing slip, e-invoicing, peppol, thermal receipt
+Tags: pdf invoice, packing slip, e-invoicing, factur-x, thermal receipt
 Requires at least: 6.0
-Tested up to: 7.2.0
-Stable tag: 8.6.7
+Tested up to: 7.2
+Stable tag: 8.7.0
 Requires PHP: 8.0
 WC requires at least: 10.0.0
 WC tested up to: 11.4.1
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0-standalone.html
 
-WooCommerce PDF invoices, packing slips, credit notes & thermal POS receipts, plus Peppol, XRechnung, ZUGFeRD & Factur-X e-invoicing.
+Free WooCommerce PDF invoices, packing slips & thermal receipts. Premium adds Peppol, XRechnung, ZUGFeRD & Factur-X e-invoices and credit notes.
 
 == Description ==
 
-**Set your rules once. Every order follows them.** SemiAuto Invoicing creates a professional PDF invoice, a packing slip for your warehouse and a thermal POS receipt for your receipt printer when an order reaches the status you choose, and attaches them to the WooCommerce emails you pick. That part is free, with no limits on orders or documents. When a business buyer or a tax authority asks for an e-invoice, Premium creates it from the same order (Peppol BIS Billing 3, PINT EU, PINT AE, PINT SG, PINT MY, PINT JP, PINT A-NZ, PINT OM, XRechnung, ZUGFeRD / Factur-X, FatturaPA, Facturae or KSeF), checks it before it is issued and can send it through your connected provider.
+**Set your rules once. Every order follows them.** SemiAuto Invoicing creates a professional WooCommerce PDF invoice, a packing slip for your warehouse and a thermal receipt for your POS printer when an order reaches the status you choose, and attaches them to the WooCommerce emails you pick. That part is free, with no limits on orders or documents. When a business buyer or a tax authority asks for an e-invoice, Premium creates it from the same order (Peppol BIS Billing 3, PINT EU, PINT AE, PINT SG, PINT MY, PINT JP, PINT A-NZ, PINT OM, XRechnung, ZUGFeRD / Factur-X, FatturaPA, Facturae or KSeF), checks it before it is issued and can send it through your connected provider.
 
 Your documents are created on your own WordPress site. There is no PDF service to subscribe to, we charge no fee per document, and the free plugin sends no customer or order data away. Install it, add your logo and business details, choose Automatic, and the invoice goes out with the completed-order email. If a document cannot be created, the plugin emails you, so you only step in when something needs you.
 
@@ -26,25 +26,25 @@ Your documents are created on your own WordPress site. There is no PDF service t
 * **Your data stays yours** – invoices are created and stored on your own server. The free plugin sends no customer or order data to an outside service.
 * **Prints right the first time** – pick your paper roll (44, 57, 58, 76 or 80 mm) and the thermal receipt is laid out for that width, with a cut line for your POS printer.
 * **Looks like your brand** – your logo, colours, fonts, footer, terms and conditions and bank details on every document. The live preview shows each change before a customer sees it.
-* **Ready for the e-invoicing mandates** – Germany, France, Italy, Spain, Poland, Belgium, Norway, Singapore, Malaysia, the UAE and Oman are covered in Premium, each with its official formats. So are Japan, Australia and New Zealand, where e-invoicing is still mostly voluntary. Every e-invoice is checked first, and if something is missing you see what to fix and where.
+* **Ready for the e-invoicing mandates** – XRechnung and ZUGFeRD for Germany, Factur-X for France, Peppol across Europe: Germany, France, Italy, Spain, Poland, Belgium, Norway, Singapore, Malaysia, the UAE and Oman are covered in Premium, each with its official formats. So are Japan, Australia and New Zealand, where e-invoicing is still mostly voluntary. Every e-invoice is checked first, and if something is missing you see what to fix and where.
 * **Test before you commit** – connect your own StoreCove or A-Cube account (sandbox or production credentials) in the [Live Demo](https://playground.wordpress.net/?mode=seamless&blueprint-url=https://ouraglobal.ae/wp-content/uploads/playground-demo/demo-download.php?file=blueprint) and send test or real e-invoices over Peppol or other supported networks before you change anything in your own store.
 * **Built for today's WooCommerce** – High-Performance Order Storage (HPOS), the classic order storage, the block checkout and the classic checkout.
 
 
 ### Compliance Disclaimer
 
-No plugin can guarantee complete legal, tax or regulatory compliance. SemiAuto Invoicing is a software assistant: it builds invoices, receipts and e-invoices from your WooCommerce data following the published technical specifications of each format. Store owners remain responsible for their accounting records and for meeting the local, national and international rules that apply to them. This software does not provide legal or tax advice.
+No plugin can guarantee complete legal, tax or regulatory compliance. SemiAuto Invoicing is a software assistant: it builds invoices, thermal receipts and e-invoices from your WooCommerce data following the published technical specifications of each format. Store owners remain responsible for their accounting records and for meeting the local, national and international rules that apply to them. This software does not provide legal or tax advice.
 
 This plugin uses the [Freemius SDK](https://freemius.com) for license management and optional account services subject to the [Freemius Terms](https://freemius.com/terms/) and [Privacy Policy](https://freemius.com/privacy/). Data sharing occurs strictly upon administrative opt-in.
 
 **Key Features (Free Core):**
 
 * **WooCommerce PDF Invoices**: Answer the questions customers ask about an invoice before they ask them: what they bought, how much tax they paid and when payment is due. Each A4 PDF invoice carries a clear two-column header, "Bill To" and shipping details, your logo, the order lines with SKU and EAN, coupons, taxes per rate, payment terms, a due date, your terms and conditions and your bank details for direct bank transfer (BACS).
-* **Packing Slips**: Give your team a clear list to pick and pack from. Compact packing slips (delivery notes) show the products, quantities and shipping address, and no prices, so they can travel in the parcel.
-* **Thermal POS Receipts**: Hand your customer a clean till-style receipt. Prints on 44 mm, 57 mm, 58 mm, 76 mm and 80 mm thermal receipt printers, with an automatic cut line, header and footer text, tax lines and coupon codes.
+* **Packing Slips and Delivery Notes**: Give your team a clear list to pick and pack from. Compact WooCommerce packing slips (delivery notes) show the products, quantities and shipping address, and no prices, so they can travel in the parcel.
+* **Thermal Receipts**: Hand your customer a clean, till-style thermal receipt. Prints on 44 mm, 57 mm, 58 mm, 76 mm and 80 mm POS thermal receipt printers, with an automatic cut line, header and footer text, tax lines and coupon codes.
 * **Automatic Generation**: Stop creating invoices by hand. Choose Automatic, or decide for yourself when each document is created (for example when an order is processing or completed) and which WooCommerce emails carry it as a PDF attachment. After that, the plugin does it for every order. If a document cannot be created, you get an email with the reason, so you hear it from the plugin and not from a customer.
-* **Customer Downloads**: Fewer "can you resend my invoice?" emails: logged-in customers download their invoices and receipts from WooCommerce My Account > Orders through a secure link.
-* **Live Preview Studio**: See the result before your customers do. Change fonts, colours, line height and layout and the invoice or receipt updates at once, on desktop, tablet and phone sizes.
+* **Customer Downloads**: Fewer "can you resend my invoice?" emails: logged-in customers download their invoices and thermal receipts from WooCommerce My Account > Orders through a secure link.
+* **Live Preview Studio**: See the result before your customers do. Change fonts, colours, line height and layout and the invoice or thermal receipt updates at once, on desktop, tablet and phone sizes.
 * **Local Rendering Engine**: No outside PDF service to pay for or depend on. PDFs are rendered on your own server with the bundled Dompdf engine: no external API, no remote tracking, no per-document fees.
 * **Protected Storage**: Invoices contain names, addresses and prices, so access to them is controlled. Documents live in their own uploads folder protected by automatic `.htaccess`, `web.config` and `index.php` files, and are served only through authorised download links with a guard against directory traversal.
 * **HPOS and Privacy Ready**: Works with WooCommerce High-Performance Order Storage and the classic order storage, and with the WordPress personal data exporter and eraser.
@@ -65,7 +65,7 @@ Everything above stays free, with no limits on orders or documents. SemiAuto Inv
 * **Received E-Invoices Inbox**: Keep the e-invoices you receive next to the ones you send. Purchase invoices and credit notes your business receives over Peppol are kept in WordPress with no limit, in a paged inbox with download and a "not downloaded" filter.
 * **Adaptive B2B / B2G Checkout**: Collect the right tax details at checkout instead of chasing them by email later. VAT / TRN number, Peppol ID, SIREN, Leitweg-ID, SDI code, DIR3 codes, GSTIN, TIN / BRN and other buyer fields appear on the block and classic checkout only for buyers who need them, with check-digit validation.
 * **Accurate Tax Maths and Official Exchange Rates**: Invoice totals that match the WooCommerce order. 6-decimal EN 16931 and PINT tax reconciliation, and tax currency conversion with official rates from the ECB, Norges Bank, Bank Negara Malaysia and the Central Bank of the UAE.
-* **Numbering and POS Operations**: Give your accountant a number series without gaps. Gap-free sequential numbering per document series, POS cashier roster, taxable checkout fees, Code-128 barcodes, payment QR codes, bulk ZIP downloads and statutory retention protection.
+* **Numbering and POS Operations**: Give your accountant one number series per document type. Sequential numbering per document series, POS cashier roster, taxable checkout fees, Code-128 barcodes, payment QR codes, bulk ZIP downloads and statutory retention protection.
 
 ### E-invoicing by country (Premium)
 
@@ -136,15 +136,15 @@ Each service is governed by the terms and privacy policy of its provider.
 Install and activate SemiAuto Invoicing, then choose Automatic under Automatic Invoices on the General tab: each invoice is created when the order is completed and attached to the completed-order email. To use another order status (for example processing) or other WooCommerce emails, set them on the A4 invoice tab. From then on every new order gets its PDF invoice with no manual step, and the plugin emails you if one cannot be created. You can always open the invoice from the order screen too.
 
 = Can I print packing slips and delivery notes for my warehouse? =
-Yes. The packing slip lists the products, quantities, variations and the shipping address without prices, so it can go in the parcel. It has its own creation trigger and email choice, and you can print it from the order screen.
+Yes. The WooCommerce packing slip lists the products, quantities, variations and the shipping address without prices, so it can go in the parcel. It has its own creation trigger and email choice, and you can print it from the order screen.
 
 = Which thermal receipt printers and paper widths are supported? =
-Thermal receipts are laid out for 44 mm, 57 mm, 58 mm, 76 mm and 80 mm paper rolls, the usual widths of POS and ESC/POS receipt printers. The receipt is a continuous PDF with a cut line, so you print it from the browser or your print app at 100 % scale. Premium adds kitchen copies for restaurants and a cashier roster.
+Thermal receipts are laid out for 44 mm, 57 mm, 58 mm, 76 mm and 80 mm paper rolls, the usual widths of POS and ESC/POS thermal receipt printers. The thermal receipt is a continuous PDF with a cut line, so you print it from the browser or your print app at 100 % scale. Premium adds kitchen copies for restaurants and a cashier roster.
 
-= Can invoices be attached to WooCommerce order emails? =
+= Can PDF invoices and packing slips be attached to WooCommerce order emails? =
 Yes. For each document (A4 invoice, packing slip, thermal receipt) you pick the WooCommerce emails that carry it, for example "Processing order" or "Completed order". The PDF is attached whenever WooCommerce sends that email.
 
-= How do I customize my store logo on invoices and receipts? =
+= How do I customize my store logo on invoices and thermal receipts? =
 Navigate to **WooCommerce > Settings > SemiAuto Invoicing > General** (Business Identity section), click **Select / Upload Image**, and select your store logo from the WordPress Media Library. The logo is resolved locally and embedded securely.
 
 = Where are generated PDF documents stored? =
@@ -160,16 +160,16 @@ This blocks direct web access to the physical storage folder while authenticated
 = Can developers filter the document storage root path? =
 Yes, developers can customize the storage directory using the `ogpsr_document_storage_root` filter. The filter includes fail-safe sanitization and validation to ensure compatibility with your host environment.
 
-= Can customers download their invoices from My Account? =
+= Can customers download their PDF invoices from My Account? =
 Yes, authenticated customers can download their PDF invoices directly from the WooCommerce My Account orders screen, as soon as the invoice has been created.
 
 = How are invoice numbers created? =
-In the free plugin the invoice carries the WooCommerce order number. Premium adds sequential, gap-free numbering per document series (invoices, credit notes) with your own prefix and suffix, and can take the number only when the invoice is issued, as many tax rules require.
+In the free plugin the invoice carries the WooCommerce order number. Premium adds sequential numbering per document series (invoices, credit notes) with your own prefix and suffix, and can take the number only when the invoice is issued, as many tax rules require.
 
 = Does the plugin create credit notes for refunds? =
 In Premium, yes. You refund the order in WooCommerce as usual, and every full or partial refund gets its own credit note (type 381) that refers to the original invoice, as a PDF and, when e-invoicing is on, as an e-invoice. Premium also creates corrected invoices, debit notes and advance (deposit) invoices.
 
-= What is e-invoicing and does my store need it? =
+= What is e-invoicing and does my WooCommerce store need it? =
 An e-invoice is a structured XML file (UBL or CII, following the European standard EN 16931) that your buyer's accounting software reads without retyping. More and more countries require e-invoices for sales to public bodies (B2G) and between businesses (B2B), for example Germany, France, Italy, Poland and Belgium in Europe, and Singapore, Malaysia and the UAE elsewhere. If you only sell to consumers, the free PDF invoices are usually enough. If you sell to businesses or public bodies in these countries, ask your accountant from which date the rules apply to you. E-invoicing is part of SemiAuto Invoicing Premium.
 
 = What is Peppol and how are invoices sent over it? =
@@ -178,10 +178,10 @@ Peppol is an international network for exchanging electronic invoices between bu
 = Do I need a StoreCove or A-Cube account? =
 Only to send e-invoices over Peppol or a national network. You connect your own StoreCove or A-Cube account (bring your own key), so you pay the provider's own fees directly, with no markup from us. Both offer sandbox environments, so you can test real deliveries before going live. Without a gateway, Premium still creates the e-invoice files for you to download or email.
 
-= Can I create XRechnung or ZUGFeRD invoices for Germany? =
-Yes, with Premium. It creates XRechnung (UBL) for public buyers with their Leitweg-ID and ZUGFeRD hybrid PDF/A-3 invoices (also at the XRECHNUNG level), checked against the official KoSIT and ZUGFeRD rules before they are issued.
+= Can I create XRechnung and ZUGFeRD e-invoices (E-Rechnung) for Germany? =
+Yes, with Premium. From each WooCommerce order it creates XRechnung (UBL) for public buyers with their Leitweg-ID and ZUGFeRD hybrid PDF/A-3 invoices (also at the XRECHNUNG level), checked against the official KoSIT and ZUGFeRD rules before they are issued.
 
-= Does it support Factur-X and Chorus Pro for France? =
+= Does it create Factur-X e-invoices and Chorus Pro invoices for France? =
 Yes, with Premium. It creates Factur-X hybrid PDF/A-3 invoices and Chorus Pro invoices for public buyers (SIRET, service code, engagement number). For the French e-invoicing reform it adds SIREN identifiers, the goods / services statement and the reform checks, with a setting for your start date (September 2026 or September 2027).
 
 = Does it support FatturaPA, Facturae, VeriFactu and KSeF? =
@@ -205,7 +205,7 @@ Yes. The PDF documents work with orders from any checkout. The Premium buyer fie
 = Does it send my customer data to an external service? =
 The free plugin does not: documents are created and stored on your site, and the optional Freemius opt-in never includes customer or order data. In Premium, only e-invoices are sent to StoreCove or A-Cube and exchange rates are read from central banks only when you switch those features on (see External services).
 
-= What global e-invoicing formats and gateways are supported in Pro? =
+= Which e-invoicing formats and Peppol gateways does Premium support? =
 Premium creates 13 formats on your own server: Peppol BIS Billing 3 (Europe, including Norwegian EHF), PINT EU (European Union), PINT AE (United Arab Emirates), PINT SG (Singapore), PINT MY (Malaysia), PINT JP (Japan), PINT A-NZ (Australia and New Zealand), PINT OM (Oman), XRechnung (Germany), Factur-X / ZUGFeRD as hybrid PDF/A-3 (France and Germany, with Chorus Pro), FatturaPA (Italy, SdI), Facturae (Spain, with VeriFactu) and KSeF FA(3) (Poland).
 
 Additionally, Pro features native Peppol Access Point transmission via StoreCove API v2 and A-Cube Peppol API across international jurisdictions. It operates on a transparent Bring Your Own Key (BYOK) model—merchants connect directly using their own gateway credentials without recurring gateway markups or middleware lock-in.
@@ -214,7 +214,7 @@ Additionally, Pro features native Peppol Access Point transmission via StoreCove
 Yes, SemiAuto Invoicing is declared and tested for WooCommerce High-Performance Order Storage (HPOS / Custom Order Tables).
 
 = How does the plugin handle GDPR, Erasure, and Document Retention? =
-SemiAuto integrates natively with the WordPress Personal Data Exporter and Eraser. Non-statutory caches and tokens are purged upon request. Invoices and receipts may be retained locally for statutory accounting requirements (customizable via the `ogpsr_privacy_retain_financial_records` filter).
+SemiAuto integrates natively with the WordPress Personal Data Exporter and Eraser. Non-statutory caches and tokens are purged upon request. Invoices and thermal receipts may be retained locally for statutory accounting requirements (customizable via the `ogpsr_privacy_retain_financial_records` filter).
 
 **Data Inventory:**
 
@@ -234,47 +234,61 @@ Yes. All texts use the WordPress translation functions, so the plugin screens an
 
 == Upgrade Notice ==
 
-= 8.6.7 =
-Customers only download documents the shop created, documents follow order changes, the shop is e-mailed when a PDF fails, and there is a new tax number field. Also fixes a case where, after a database restore, an order could show an earlier order's document.
+= 8.7.0 =
+Maintenance release. Coming from 8.6.8 or older: the privacy pop-up no longer opens on every visit to the settings, and long buttons fit on phones.
 
 == Screenshots ==
 
-1. PDF invoice, packing slip and thermal receipt settings with the live preview in WooCommerce > Settings > SemiAuto Invoicing.
-2. Order screen box with the invoice, packing slip, receipt and e-invoice documents of a WooCommerce order.
-3. A4 PDF invoice with logo, order lines, taxes per rate, payment terms and bank details.
-4. WooCommerce orders list with quick access to each order's PDF invoice and documents.
+1. One WooCommerce order, every document: invoice, packing slip and thermal receipt, created and stored on your own server with no limits.
+2. Set it once: pick the order status and emails, and every invoice is created and attached automatically.
+3. Invoice settings: due dates, payment terms and bank details, checked in the live preview.
+4. Thermal receipts created automatically and laid out for 44, 57, 58, 76 and 80 mm paper rolls.
+5. Packing slips without prices, created automatically at the order status you choose or with one click.
+6. Automate every step or keep control: each step is marked Free or Premium, from the invoice PDF to sending through your own gateway.
+7. Choose fonts and colours once; every invoice, packing slip and thermal receipt follows.
+8. Premium: the invoice is issued automatically when the order is completed or paid, numbered in sequence and locked.
+9. The orders list with every document for each order: invoices, credit notes, thermal receipts, packing slips and e-invoice XML. Credit notes and e-invoice files are Premium.
+10. Premium: refunds create a credit note automatically, linked to the original invoice, as a PDF and as an e-invoice.
+11. Premium: Dynamic Profile Routing at checkout. Buyers see only the fields their country's e-invoice needs, and EU buyers can choose their format, such as Factur-X in France or Peppol BIS 3 in Belgium.
+12. Premium: buyers outside the EU receive your profile as an export, addressed with their own identifiers, such as TRN in the UAE or ABN in Australia.
+13. Premium: switch on Dynamic Profile Routing once and preview which e-invoice profile each buyer country receives, and why.
+14. Premium: one order from checkout to e-invoice: the routing decision is recorded, the invoice is issued and locked, and the Factur-X e-invoice is created automatically or manually, as you set it.
+15. Premium: e-invoices sent through your own StoreCove or A-Cube key (BYOK, no markup), with gateway fallback and delivery status on every order.
+16. Premium: every invoice and credit note in one list, with filters and a CSV export for your accountant.
+17. Premium: every file stored automatically on your own server; view, download, regenerate or save all as a ZIP.
+18. Premium: Code 128 barcodes and payment QR codes added automatically to your documents.
+19. Premium: your own checkout fees, applied automatically and itemised on every invoice.
+20. Premium: an invoice with two VAT rates, a discount, shipping, an extra fee, a second currency, bank details, a barcode and a QR code.
+21. Email alert when a document or e-invoice cannot be created or delivered, with the reason and the fix. E-invoice alerts are Premium.
+22. Premium: one order box that adapts to every order: buyer details and format checks, drafts, issued invoices, payments, price reductions, credit notes, debit notes and advance invoices, each with its own actions.
 
 == Changelog ==
 
-= 8.6.7 =
-* Premium: One choice for automation in the setup guide: "Automatic" creates, issues and e-mails invoices and credit notes and creates the e-invoice; "I decide each time" leaves every step to you. Settings you saved before stay as they are, and the last page shows what happens by itself.
-* Premium: The "Invoicing problem" e-mail also reports e-invoices that were refused, could not be sent or were rejected later, with the reason and where to fix it.
-* Premium: Automatic sending is a setting of its own for StoreCove, and issued credit notes are sent automatically through the gateway that accepted the invoice. Shops that already sent automatically keep doing so; in the setup guide it can be switched on once the connection test has passed.
-* Premium: The setup guide warns when settings do not fit together, for example an e-invoice created at payment while the invoice gets its number at completion.
-* Premium: Customers download the e-invoice exactly as the shop created it, hand edits included; a click never creates, rebuilds or changes it. The same holds for credit notes, delivery notes and corrected invoices.
-* Premium: Factur-X 1.10.0 / ZUGFeRD 2.6.0: e-invoices follow the new release (UN/CEFACT CII D25A-1); an empty delivery block is no longer written at the Factur-X levels (XRECHNUNG keeps it, as its schema requires), and labels name the new release.
-* Premium: ZUGFeRD XRECHNUNG hybrid PDFs state the embedded XRechnung version 3.0 in their metadata, as the specification and its official examples do.
-* Premium: Factur-X MINIMUM and BASIC WL between French businesses are refused with the right reason: they carry no invoice lines, which French e-invoices must contain.
-* Premium: Taiwan Unified Business Numbers (Peppol scheme 9960) are accepted for Factur-X and PINT AE, with the check digit the Ministry of Finance uses since 2023.
-* Premium: Spanish VAT exemption codes (VATEX-ES) from the Tax Mapping settings are used on domestic Spanish Factur-X / ZUGFeRD invoices, including for "not subject to VAT" tax classes; other invoices use the exemption reason text, as the official code list requires.
-* Premium: a second e-invoice format with no tax treatment chosen now follows the tax WooCommerce recorded on each line and your Tax Mapping, so exempt, not-subject and 0 % lines are no longer refused or stated as standard-rated.
-* Premium: postcodes follow the Universal Postal Union list: buyers and sellers in countries without a postcode system are no longer refused, a typed placeholder such as 00000 is left out of the e-invoice, and the checkout no longer asks those buyers for one. A postcode that fails WooCommerce's format check is left out where it is optional and refused where an official rule requires it.
-* Premium: fixed XRechnung (ZUGFeRD XRECHNUNG level) invoices without delivery data, which lost the required empty delivery block, and exemption reason codes from Tax Mapping that never reached the e-invoice's VAT breakdown; Factur-X EXTENDED exempt lines now repeat the breakdown's exemption reason and code.
-* Premium: Fix: with Hybrid PDF on, the separate XML is attached when the PDF could not carry one, and the shop's own XML and JSON downloads keep hand edits.
-* Premium: Fix: the StoreCove and A-Cube document logs missed older orders on shops with the classic order storage and listed orders that were never sent.
-* Free: Customers only view and download documents the shop created. A click in My Account no longer creates an invoice, receipt or packing slip, whatever the order status; existing documents stay available after a cancellation.
-* Free: "Invoicing problem" e-mail: the shop is told when a PDF could not be created. It is on by default; recipient and text are under WooCommerce > Settings > Emails.
-* Free: A card on the General tab sets the A4 invoice and its e-mail to "Automatic" or "I decide each time", and every document can be set to "Manually only".
-* Free: Documents follow the order: after a change to the order or the design, existing documents are renewed. An invoice the customer already received is kept, and the order box says that the order was changed after it.
-* Free: Customers who ask for their personal data to be erased are told which documents are kept and why: on the confirmation page, in My Account and in the closing e-mail. Documents of an erased order are never created again from the erased data.
-* Free: New "Tax / VAT Number" field on the General tab, printed on invoices and receipts.
-* Free: Documents show the shop's own order number and decimal quantities, and receipts show prices with tax when the shop does.
-* Free: Fix: product options were printed twice, "All prices include Tax" was printed on receipts with net prices, and the "Thermal Font Override" setting had no effect.
-* Free: Fix: the "Pending payment" trigger now works for new orders from the classic checkout and for orders added in the admin; documents are found again after a site move; the same file is never attached to an e-mail twice.
-* Free: Fix: after a database restore or a move, a new order that gets the number of an earlier order no longer shows the document of that earlier order.
-* Free: Fix: only document types that are switched on are created, and an unsaved trigger no longer shows a status it did not use.
+= 8.7.0 =
+* Premium: Fix: when shop and buyer are in the same country, the e-invoice format the buyer chooses at checkout and the German Leitweg-ID now decide the e-invoice, as they already did for buyers abroad (with dynamic routing on). The classic checkout starts on your own format, and a Leitweg-ID selects XRechnung. National formats stay in place: FatturaPA, KSeF, Facturae, and Factur-X for French invoices to which the e-invoicing reform or Chorus Pro applies.
+* Premium: Fix: an additional e-invoice format created in the order box ("Generate XML") is always listed as additional. Until now the first one, or another Factur-X level, became the main e-invoice of the order, and the shop's own format was then not created automatically.
+* Premium: Fix: an e-invoice edited by hand in the order box is saved in the file of its own row (until now always in the main e-invoice), also right after it was created. "Cancel" discards the changes, and an e-invoice that was already sent can no longer be edited.
+* Premium: Fix: every e-invoice in the order box carries the label of its own format (ZUGFeRD with XRechnung, PINT OM, KSeF, FatturaPA and Facturae showed the label of another format).
+* Premium: Fix: "Regenerate" on an additional format renews that file in its own format and Factur-X level (until now always EN 16931), also right after it was created. The same holds for credit notes.
+* Premium: Fix: the main e-invoice of an order and e-invoices that were already sent can no longer be deleted from the order box; they are kept for the legal retention period.
+* Premium: Fix: when an e-invoice is refused in the "Generate XML" window, the window marks the field to correct in red and offers it in more cases, for example your Peppol ID or the scheme of your company registration number. The scheme can be left empty when your register has none, such as the German commercial register.
+* Premium: Fix: XRechnung accepts your contact e-mail as your electronic address when you have no Peppol ID, as the standard allows.
+* Premium: Fix: "Regenerate Primary Profile" in the order box works after choosing another main e-invoice format; the former format stays as an additional file.
+* Premium: Fix: a refund restored for an issued credit note keeps all e-invoice formats of that credit note in the order box.
+* Premium: Fix: the "Download" button of a credit note in the order box has the same size as the other buttons.
+* Premium: Order e-mails to you and to your customer show the invoicing details of the order (e.g. Peppol ID, tax ID, e-invoice format, PO number), now also for orders from the classic checkout, with your later corrections from the order box and only with the fields that apply to the buyer.
+* Premium: The order received page and My Account show the customer the same invoicing details as the order e-mails, for the block and the classic checkout, with your later corrections from the order box.
+* Premium: When you correct invoicing details in the order box, a private order note records the old and the new value.
+* Premium: Fix: the EU reverse charge is offered at checkout only to buyers in another EU country. Older orders from your own country that claimed it although VAT was charged can now get their e-invoice.
+* Premium: Fix: classic checkout: a saved tax ID or Peppol ID is filled in only for the country it belongs to, and the buyer reference and the French engagement number of an earlier order are no longer filled in.
+* Premium: Fix: classic checkout: the state of the country chosen before is no longer kept in the address of a country without states.
+* Premium: Fix: block checkout: the shipping GLN is kept when the shipping address differs from the billing address, and a GLN with a wrong check digit is refused, as in the classic checkout. The classic checkout no longer uses the GLN of an earlier order for an order that goes to the billing address.
+* Premium: Fix: the e-invoice format field has the same name in the block and the classic checkout, and the order e-mails no longer show an answer about Peppol delivery to buyers who were not asked.
+* Free: The e-mail that sends a document to the customer also shows the billing and shipping address of the order.
+* Premium: Fix: clearer texts in the order box: a cancelled invoice is no longer called a draft, after saving a delivery date the message says that the date was saved even when the e-invoice is refused, and the routing notice names another billing country only when there is one.
+* Free: Maintenance release: the free features are unchanged.
 
-[See changelog.txt for full release history prior to v8.6.7]
+[See changelog.txt for full release history prior to v8.7.0]
 
 == Third-Party Libraries & Copyright ==
 

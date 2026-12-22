@@ -137,6 +137,7 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
             add_action( 'wp_ajax_ogpsr_sync_woo_details', array('OG_PSR_Settings_AJAX', 'sync_woo_details_ajax') );
             add_action( 'wp_ajax_ogpsr_purge_cache_ajax', array('OG_PSR_Settings_AJAX', 'purge_cache_ajax') );
             add_action( 'wp_ajax_ogpsr_test_storage_protection', array('OG_PSR_Settings_AJAX', 'test_storage_protection_ajax') );
+            add_action( 'wp_ajax_ogpsr_accept_terms', array('OG_PSR_Settings_AJAX', 'accept_terms_ajax') );
             add_action( 'wp_ajax_ogpsr_ajax_save_settings', array('OG_PSR_Settings_AJAX', 'ajax_save_settings') );
             add_action( 'wp_ajax_ogpsr_regenerate_file', array('OG_PSR_Settings_AJAX', 'regenerate_file_ajax') );
         }
@@ -207,6 +208,9 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
             }
             echo '<div class="ogpsr-admin-split-layout ' . esc_attr( implode( ' ', $layout_classes ) ) . '">';
             echo '  <div class="ogpsr-admin-settings-column">';
+            // Shown while the chosen customer details leave the buyer's name or address off the documents; the AJAX save updates it.
+            $customer_details_warning = ( class_exists( 'OG_PSR_Settings_Helpers' ) ? OG_PSR_Settings_Helpers::get_customer_details_warning() : '' );
+            echo '<div class="notice notice-warning inline ogpsr-customer-details-warning' . (( '' === $customer_details_warning ? ' ogpsr-hide' : '' )) . '"><p>' . esc_html( $customer_details_warning ) . '</p></div>';
             if ( !function_exists( 'woocommerce_admin_fields' ) && defined( 'WC_ABSPATH' ) ) {
                 include_once WC_ABSPATH . 'includes/admin/wc-admin-functions.php';
             }
@@ -539,6 +543,7 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
                     'sync_fetch_error'           => __( 'Error fetching WooCommerce details.', 'semiauto-invoicing' ),
                     'server_communication_error' => __( 'Server communication error.', 'semiauto-invoicing' ),
                     'purge_error'                => __( 'Error purging cache.', 'semiauto-invoicing' ),
+                    'terms_save_error'           => __( 'Your confirmation could not be saved. Please try again.', 'semiauto-invoicing' ),
                     'storage_testing'            => __( 'Testing…', 'semiauto-invoicing' ),
                 ),
                 'base_country'    => (function () {

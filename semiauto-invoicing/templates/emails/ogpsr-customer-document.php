@@ -32,6 +32,17 @@ echo '<p class="ogpsr-email-message">' . esc_html(
 	)
 ) . '</p>';
 
+/**
+ * Whether the e-mail shows the customer details of the order. A document for several orders leaves them out.
+ *
+ * @param bool     $show  Show the details.
+ * @param WC_Order $order Order of the document.
+ */
+if ( apply_filters( 'ogpsr_document_email_customer_details', true, $order ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core email hook.
+	do_action( 'woocommerce_email_customer_details', $order, false, false, $email );
+}
+
 if ( $additional_content ) {
 	echo '<div class="ogpsr-email-additional-content">' . wp_kses_post( wpautop( wptexturize( $additional_content ) ) ) . '</div>';
 }

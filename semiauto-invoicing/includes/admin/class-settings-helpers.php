@@ -83,8 +83,9 @@ if ( !class_exists( 'OG_PSR_Settings_Helpers' ) ) {
             if ( !$order ) {
                 return false;
             }
-            $customer_email = $order->get_billing_email();
-            if ( !$customer_email ) {
+            // A refund has no customer of its own: its document goes to the customer of the refunded order.
+            $customer_order = ( $order instanceof WC_Order_Refund ? wc_get_order( $order->get_parent_id() ) : $order );
+            if ( !$customer_order instanceof WC_Order || !$customer_order->get_billing_email() ) {
                 return false;
             }
             $format_labels = array(
@@ -98,7 +99,7 @@ if ( !class_exists( 'OG_PSR_Settings_Helpers' ) ) {
             if ( !isset( $emails['OG_PSR_Email_Customer_Document'] ) ) {
                 return false;
             }
-            $sent = (bool) $emails['OG_PSR_Email_Customer_Document']->trigger( $order, $file_path, $doc_type );
+            $sent = (bool) $emails['OG_PSR_Email_Customer_Document']->trigger( $customer_order, $file_path, $doc_type );
             if ( $sent && 'a4' === $document_type ) {
                 OG_PSR_PDF_Generator::mark_sent( $order_id );
             }
@@ -292,6 +293,36 @@ if ( !class_exists( 'OG_PSR_Settings_Helpers' ) ) {
                 return $formats;
             }
             return array_values( array_unique( array_merge( array_filter( (array) $formats ), array('a4') ) ) );
+        }
+
+        /**
+         * Warning for a "Customer Details Visibility" choice that leaves the buyer's name or address off every document.
+         *
+         * The fields are read the way the document data engine reads them: a never-saved or non-list value prints the
+         * default fields, so it gives no warning.
+         *
+         * @return string Warning text, or an empty string when the name and the address are printed.
+         */
+        public static function get_customer_details_warning() {
+            $fields = OG_PSR_Settings::get( 'ogpsr_customer_info_fields', null );
+            if ( !is_array( $fields ) ) {
+                return '';
+            }
+            $missing = array();
+            if ( !array_intersect( array('first_name', 'last_name', 'company'), $fields ) ) {
+                $missing[] = __( 'the customer\'s name (First Name, Last Name or Company Name)', 'semiauto-invoicing' );
+            }
+            if ( !in_array( 'address_1', $fields, true ) ) {
+                $missing[] = __( 'the customer\'s address (Address)', 'semiauto-invoicing' );
+            }
+            if ( !$missing ) {
+                return '';
+            }
+            return sprintf( 
+                /* translators: %s: missing customer details, e.g. "the customer's address (Address)". */
+                __( 'Documents print without %s. Tax invoices usually must show the buyer\'s name and address. Select them under General > Customer Details Visibility.', 'semiauto-invoicing' ),
+                implode( __( ' and ', 'semiauto-invoicing' ), $missing )
+             );
         }
 
     }

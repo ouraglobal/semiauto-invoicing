@@ -29,6 +29,18 @@ echo esc_html(
 	)
 ) . "\n\n";
 
+/**
+ * Whether the e-mail shows the customer details of the order. A document for several orders leaves them out.
+ *
+ * @param bool     $show  Show the details.
+ * @param WC_Order $order Order of the document.
+ */
+if ( apply_filters( 'ogpsr_document_email_customer_details', true, $order ) ) {
+	// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core email hook.
+	do_action( 'woocommerce_email_customer_details', $order, false, true, $email );
+	echo "\n";
+}
+
 if ( $additional_content ) {
 	echo esc_html( wp_strip_all_tags( wptexturize( $additional_content ) ) ) . "\n\n";
 }

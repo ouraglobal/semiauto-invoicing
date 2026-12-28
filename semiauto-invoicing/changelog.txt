@@ -1,5 +1,126 @@
 == Changelog ==
 
+= 8.9.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: E-invoice recovery, with its own "Recovery" tab. When an e-invoice is refused, not delivered or rejected, the plugin finds the cause, tries again where that is safe, and otherwise tells you the next step in the order. On in new shops; existing shops switch it on themselves.
+* Premium: New: enter a missing detail of the buyer directly in the order, or ask the customer for it with a secure link by e-mail.
+* Premium: New: correct a sent invoice with documents only, as the seller's country wants it. The WooCommerce order, its amounts and its payment stay as they are.
+* Premium: New: credit notes and tax decisions wait for your approval, unless you allow them for that type of problem. Every step is recorded on the order.
+* Premium: New: a daily check finds e-invoices that were never created or sent, and warns before a legal deadline ends.
+* Premium: New: the Recovery tab says when its rules were last checked, and warns where documents are issued without asking you.
+* Premium: Fix: BIS Billing 3.0, PINT EU and XRechnung: an invoice without the seller's VAT number or tax number is no longer created with an error. The plugin says where to enter the number. German shops without a VAT number can use their Steuernummer with their company registration number in BIS Billing 3.0.
+* Premium: Fix: an e-invoice that stopped before sending can be created again with the buyer's right Peppol ID, under the same number.
+* Premium: Fix: German Peppol IDs: an e-mail address is no longer suggested where the format does not accept one.
+[//]: # fs_premium_only_end
+* Free: Fix: on phones, the text of the Premium feature cards in the settings no longer runs out of the card.
+
+= 8.8.4 =
+[//]: # fs_premium_only_begin
+* Premium: Fix: Italy: for supplies from 1 January 2027, e-invoices name the new VAT code (D.Lgs. 10/2026) instead of D.P.R. 633/1972 and D.L. 331/1993. Earlier supplies and their credit notes keep the old references. A notice names tax classes whose own text still names the old law.
+* Premium: Fix: a tax rate you change in WooCommerce no longer affects earlier orders. Invoices and credit notes use the rate recorded on the order. Before, e-invoices of such orders were refused.
+* Premium: New: Japan: the 1% rate on food from 1 April 2027 to 31 March 2029, with a notice before it starts and before it ends.
+* Premium: Fix: document retention counts from the end of the year or tax period, as the laws do. Before, documents could be deleted some months too early. UAE is now 7 years, Germany 8 years, and Oman and Singapore have their own option.
+* Premium: Fix: Germany: invoices of small businesses name the tax exemption (§ 19 UStG), with the same sentence on the PDF and in the XML, and never on an invoice that charges VAT.
+* Premium: Fix: France: "Exonéré" no longer prints the article for deliveries to other EU countries. Exempt lines name the provision you enter as Exemption Reason; taxed invoices name none.
+* Premium: Fix: changing the German small business option or the French VAT regime renews PDFs that are not issued yet, so they never keep the former statement.
+* Premium: Fix: the reduced rates of Cyprus (3%), Greece (4% and 17%) and Malta (12%) are in the rate table.
+[//]: # fs_premium_only_end
+* Free: No changes in the free features. This version repairs premium e-invoicing.
+
+= 8.8.3 =
+[//]: # fs_premium_only_begin
+* Premium: Fix: StoreCove: the hourly status check and the "Sync" button work again. Before, the status of a sent document stayed "submitted" in shops without the optional push webhook, and a rejection was not reported.
+* Premium: Fix: StoreCove: "Sync" says when there is no new status, or why StoreCove could not be asked. Before, it always reported success.
+* Premium: New: StoreCove: invoices are marked as sent once StoreCove has the receipt of the receiving access point, also without a webhook in your StoreCove account. Rejections and later statuses still need a webhook.
+* Premium: Fix: StoreCove: the hourly check also starts when the licence is entered after the installation, and after an update.
+* Premium: Fix: the notice about newly received e-invoices appears again.
+* Premium: Fix: the E-invoicing Issues list never removes an open problem. Before, it kept 200 entries at most and removed the oldest open one.
+* Premium: New: when the shop runs at another web address, for example as a test copy, automatic e-invoice sending pauses and a notice asks you to confirm the address. A copy sends no real invoices by itself. Sending by hand still works.
+[//]: # fs_premium_only_end
+* Free: No changes in the free features. This version repairs premium e-invoicing.
+
+= 8.8.2 =
+[//]: # fs_premium_only_begin
+* Premium: New: "Create the e-invoice again" in Document Control, for invoices and credit notes a tax portal rejected (Italy, Poland), or that never reached the buyer because of a wrong Peppol ID. Number and date stay, the earlier files are kept, and sending stays a separate step.
+* Premium: Fix: when the buyer's Peppol ID was corrected on the order, an e-invoice file made for the earlier ID is no longer sent. The order box names the button that creates the new file.
+* Premium: Fix: after a rejection by a tax portal, the order box says that the document does not count as issued, and why. Before, it advised a credit note, and the old file was sent again.
+* Premium: Fix: A-Cube: rejections and failed deliveries are shown in Document Control and in the customer's documents.
+* Premium: Fix: A-Cube: VERI*FACTU records accepted with errors keep and show the error text (Spain).
+* Premium: Fix: A-Cube: documents with the status "action required" or "withdrawn" are not sent twice (United Arab Emirates). In Slovakia, "not delivered" is no longer shown as a rejection by the buyer.
+* Premium: Fix: with both gateways switched on, a refusal by A-Cube is no longer shown as "Failed" at StoreCove too.
+* Premium: Improvement: when StoreCove or A-Cube is busy and asks to wait, the plugin sends nothing to it before that time.
+* Premium: Improvement: corrections print which details changed. You can add your own words beside the "Correct invoice" button. Sweden, the Netherlands, Luxembourg, Slovakia, Slovenia, Malta, Hungary and Portugal require it.
+* Premium: Improvement: corrections by Swiss and Liechtenstein sellers revoke the original invoice. Price reductions by sellers in the United Kingdom and Cyprus show the VAT before and after.
+* Premium: Fix: Bulgarian sellers see the steps their law asks for (annul the invoice and issue a new one) instead of a credit note.
+[//]: # fs_premium_only_end
+* Free: No changes in the free features. This version repairs premium e-invoicing.
+
+= 8.8.1 =
+[//]: # fs_premium_only_begin
+* Premium: Security: saved provider keys (StoreCove, A-Cube) are shown to administrators only. Shop managers can still test the connection and enter new keys.
+* Premium: Fix: every e-invoice file created for an order is listed in the order box. Before, a BIS 3 file could be missing, mostly in shops with the older WooCommerce order storage.
+* Premium: Fix: StoreCove: automatic sending works for orders created in the admin when the e-invoice format is set to "Automatic".
+* Premium: Fix: A-Cube: the transmission mode "UBL JSON" works. Before, A-Cube refused every invoice and credit note sent this way; "UBL XML" was not affected.
+* Premium: Fix: StoreCove and A-Cube: amounts are sent exactly as in the invoice on every server. Before, some PHP settings turned 256.82 into 256.8199999 in the data sent.
+* Premium: Fix: A-Cube: the JSON file of an order can be downloaded, and the order box always shows the JSON of the current document.
+* Premium: Fix: EU e-invoices without VAT in another currency (e.g. exports in USD) no longer wait for an exchange rate.
+* Premium: Fix: after a change of the barcode or QR code settings, receipts and packing slips are created again with the new settings. Files from earlier plugin versions stay as they are.
+* Premium: Fix: Peppol IDs follow the official Peppol code list 9.8. Retired and foreign codes are no longer offered (Romania, Hungary, Finland, Greece, Spain, Czech Republic, Canada, India), and valid French, Finnish and German addresses are no longer refused.
+* Premium: Fix: Swiss and Hungarian Peppol IDs are saved with the country prefix the Peppol network needs. Nigerian Peppol IDs use the 13-digit Tax ID.
+* Premium: Fix: the sample order in the e-invoice preview works again. It uses the tax rate of your shop and includes your custom fees.
+* Premium: Improvement: the checkout says that the format of a Peppol ID is valid, no longer that the ID is verified.
+* Premium: Fix: erasing an order's documents also removes its gateway JSON files.
+[//]: # fs_premium_only_end
+* Free: Security: the plugin now tests by itself, after an update and once a day, that the documents folder cannot be opened from the web. If your server ignores the protection, no new documents are created until it is fixed, and the order box says so.
+* Free: Security: every document has its own code in its file name. Existing files keep their names.
+
+= 8.8.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: e-invoice format RO e-Factura (CIUS-RO 1.0.1) for Romanian shops. Download the file and upload it to the ANAF portal.
+* Premium: New: checkout, order box and PDF documents show the Romanian tax code (CUI / CIF) and the sector for addresses in Bucharest.
+* Premium: New: "TVA la încasare" (VAT on collection) setting for Romanian shops, stated on the invoice and in the e-invoice.
+* Premium: Fix: Romanian shops can enter their own Peppol ID and trade register number in the settings. PINT EU and BIS 3 invoices, such as orders from abroad, need this Peppol ID.
+* Premium: Improvement: the routing preview shows Romania to shops that can issue RO e-Factura.
+* Premium: New: retention period for Romania in the Storage settings.
+* Premium: Fix: the XML preview of a Romanian shop without orders shows a Romanian sample.
+* Premium: Fix: a zero-rate tax class named "exempt", "reverse", "export" or "intra" no longer prints French or German law on invoices of shops in other countries. The small-business text is stated only by French and German shops that use that scheme.
+* Premium: Fix: French shops: reverse charge states "Autoliquidation", and intra-EU deliveries name art. 262 ter-I du CGI.
+* Premium: Fix: services sold outside the EU with a tax class named "Export" are stated as "Not subject to VAT" on the invoice and in the e-invoice, no longer as an export of goods. For these orders Factur-X needs your company registration number.
+* Premium: Fix: French shops that send an XRechnung get the German export text this format asks for.
+* Premium: New: "Reason for no VAT" in the order's e-invoicing box, with an optional legal text. It appears only when an order has a product, shipping or fee without VAT and neither the order nor your settings say why. It applies to the order's own e-invoice and to its additional EU formats.
+* Premium: Improvement: an EU e-invoice without VAT and without a reason is no longer created as "Zero rated". The message says where to enter the reason. The order, the payment and the PDF are not affected.
+* Premium: Fix: additional EU formats of an order without VAT state the same reason as the main e-invoice (small business, exempt, Tax Mapping, 0% policy). Before, BIS 3 and PINT EU files of such orders could be rejected.
+* Premium: Fix: with WooCommerce taxes off, an item in a reduced or own tax class without a rate in your shop is no longer stated with the standard rate. Add the rate, or choose the reason.
+* Premium: Fix: "Not subject to VAT" between German businesses is accepted in BIS 3 and PINT EU.
+* Premium: Fix: StoreCove: BIS 3 and XRechnung e-invoices "Not subject to VAT" are sent when your company record there holds a VAT number; for other formats the message says what to do.
+* Premium: Fix: trying to send a second format of an e-invoice that is already sent no longer changes its status to "failed".
+[//]: # fs_premium_only_end
+* Free: Fix: "Custom Checkout Fields" on PDF documents prints only your own checkout fields, no longer internal entries of WooCommerce and the plugin.
+
+= 8.7.1 =
+[//]: # fs_premium_only_begin
+* Premium: Fix: shops that have WooCommerce taxes switched off and enter their prices with tax get their e-invoice and the VAT row on the PDF again. WooCommerce 11.4.1 no longer records on such orders that the prices include tax. The order total stays as paid.
+* Premium: Fix: an invoice that no longer needs an exchange rate leaves the "waiting for an exchange rate" notice, and it is not e-mailed to the customer again. Until now it stayed listed without a currency and could be sent several times.
+* Premium: Fix: shops that show prices with fewer decimals than their currency has (e.g. whole koruna) get their e-invoice: the rounding difference of WooCommerce goes into the rounding amount.
+* Premium: Fix: Poland (KSeF): a taxable line without recorded tax is refused with the place to correct it, instead of being stated with 0%.
+* Premium: Fix: Italy (FatturaPA): the Natura code of an untaxed sale abroad follows the destination of the order (EU, export, San Marino or services), also when the tax class is mapped for another one.
+* Premium: Fix: the country prefix of a VAT number typed as Peppol ID is kept, as most registrations in the Peppol Directory have it. Greece keeps the number without prefix, as its rules require.
+* Premium: Fix: Iceland: e-invoices in Peppol BIS 3 state the kennitala of the buyer, and a missing kennitala is named with the place to enter it.
+* Premium: Fix: Denmark: bank transfers get the payment code that Danish rules allow, and the CVR number is written in the form each format requires.
+* Premium: Fix: XRechnung and Factur-X / ZUGFeRD state the second VAT total in the currency of your country (EU and Norway), no longer always in euro. Sellers elsewhere, e.g. in the United Kingdom or Switzerland, choose the currency in the new setting VAT Accounting Currency, which is shown only to them.
+* Premium: Fix: when an order charges the VAT of a country where you have a foreign tax registration, the invoice and the e-invoice (Peppol BIS 3, PINT EU, XRechnung, Factur-X / ZUGFeRD) state the VAT number of that registration and the VAT total in the currency of that country, e.g. in Swedish kronor. Until now they stated your own VAT number and currency. The invoice waits when the exchange rate is missing.
+* Premium: Fix: Greece: an e-invoice under a Greek VAT number is no longer created in Peppol BIS 3 without the myDATA details that Greek rules require; the message names the format to use.
+* Premium: Fix: the "XML" download gives the shop the e-invoice that exists, unchanged. Until now it was created again, and stopped with an error when the settings had changed. "Regenerate" in the order box renews it.
+* Premium: Fix: My Documents shows a network status only for invoices and credit notes that were sent, no longer "Processing" for the others.
+* Premium: Fix: valid Estonian and Nigerian tax numbers are accepted as Peppol ID, and the examples in the help texts are valid numbers.
+* Premium: Fix: an additional e-invoice format of a draft without a number is refused with the real reason (issue the invoice first), and the "Generate XML" window no longer asks for a Peppol ID for Facturae, KSeF and FatturaPA.
+* Premium: Fix: when invoice numbers are given at issue, a draft PDF made before is renewed with its number, also after that setting was changed.
+* Premium: Fix: when a refund with an issued credit note is deleted, for example by a payment provider, the order gets a private note and you get the "Invoicing problem" e-mail. The same refund made again takes over the issued credit note instead of getting a second one.
+* Premium: Fix: StoreCove: a KSeF, FatturaPA or Facturae file is no longer sent as a Peppol document, and "No action taken" names the network to check in your StoreCove account. The gateway JSON is for viewing only.
+* Premium: Fix: long texts in the plugin's notices no longer run out of their box on narrow screens.
+[//]: # fs_premium_only_end
+* Free: Maintenance release: the free features are unchanged.
+
 = 8.7.0 =
 [//]: # fs_premium_only_begin
 * Premium: Fix: when shop and buyer are in the same country, the e-invoice format the buyer chooses at checkout and the German Leitweg-ID now decide the e-invoice, as they already did for buyers abroad (with dynamic routing on). The classic checkout starts on your own format, and a Leitweg-ID selects XRechnung. National formats stay in place: FatturaPA, KSeF, Facturae, and Factur-X for French invoices to which the e-invoicing reform or Chorus Pro applies.

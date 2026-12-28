@@ -710,6 +710,19 @@ class OG_PSR_Settings_Definitions {
     }
 
     /**
+     * Recovery settings (PRO feature delegation; Free shows the Feature Showcase).
+     *
+     * @return array
+     */
+    public static function get_recovery_settings() {
+        return array(array(
+            'type'     => 'ogpsr_showcase_banner',
+            'id'       => 'ogpsr_recovery_showcase',
+            'showcase' => 'recovery',
+        ));
+    }
+
+    /**
      * Peppol Gateways settings (PRO feature delegation; Free shows the Feature Showcase).
      *
      * @return array

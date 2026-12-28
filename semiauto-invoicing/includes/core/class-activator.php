@@ -12,6 +12,11 @@ if ( !defined( 'ABSPATH' ) ) {
 }
 class OG_PSR_Activator {
     /**
+     * One-time event that tests the storage protection shortly after an installation or update.
+     */
+    const STORAGE_CHECK_EVENT = 'ogpsr_check_storage_protection';
+
+    /**
      * Singleton instance
      */
     private static $instance = null;
@@ -29,6 +34,31 @@ class OG_PSR_Activator {
     public function init() {
         // Bind recurring daily cleanup event
         add_action( 'ogpsr_daily_cleanup_event', array(__CLASS__, 'execute_daily_cleanup') );
+        // Test that the documents folder cannot be opened from the web: daily, and once after an update.
+        add_action( 'ogpsr_daily_cleanup_event', array(__CLASS__, 'check_storage_protection') );
+        add_action( self::STORAGE_CHECK_EVENT, array(__CLASS__, 'check_storage_protection') );
+        if ( OG_PSR_VERSION !== get_option( 'ogpsr_rewrite_version', '' ) ) {
+            self::schedule_storage_check();
+        }
+    }
+
+    /**
+     * Plans the storage protection test after an installation or update, outside the page load.
+     */
+    private static function schedule_storage_check() {
+        if ( !wp_next_scheduled( self::STORAGE_CHECK_EVENT ) ) {
+            wp_schedule_single_event( time() + MINUTE_IN_SECONDS, self::STORAGE_CHECK_EVENT );
+        }
+    }
+
+    /**
+     * Tests that the documents folder cannot be opened from the web. The security class is loaded with WooCommerce
+     * only; without WooCommerce there are no new documents to protect.
+     */
+    public static function check_storage_protection() {
+        if ( class_exists( 'OG_PSR_Security' ) ) {
+            OG_PSR_Security::run_automatic_protection_check();
+        }
     }
 
     /**
@@ -46,6 +76,7 @@ class OG_PSR_Activator {
         if ( !wp_next_scheduled( 'ogpsr_daily_cleanup_event' ) ) {
             wp_schedule_event( time(), 'daily', 'ogpsr_daily_cleanup_event' );
         }
+        self::schedule_storage_check();
     }
 
     /**
@@ -57,6 +88,7 @@ class OG_PSR_Activator {
      */
     public static function deactivate() {
         wp_clear_scheduled_hook( 'ogpsr_daily_cleanup_event' );
+        wp_clear_scheduled_hook( self::STORAGE_CHECK_EVENT );
         if ( function_exists( 'as_unschedule_action' ) ) {
             // One problem email is planned at a time.
             as_unschedule_action( 'ogpsr_send_problem_email' );
@@ -155,7 +187,8 @@ class OG_PSR_Activator {
             '_ogpsr_xml_invoice_path',
             '_ogpsr_xml_file_path',
             '_ogpsr_xml_profile_paths',
-            '_ogpsr_companion_pdf_paths'
+            '_ogpsr_companion_pdf_paths',
+            '_ogpsr_recovery'
         );
         $keep_opts = array(
             'ogpsr_documents_issued',
@@ -167,7 +200,7 @@ class OG_PSR_Activator {
         // 1. Delete Options
         $like_options = $wpdb->esc_like( 'ogpsr_' ) . '%';
         $ko = ( $keep_issued ? $keep_opts : array_fill( 0, 5, '' ) );
-        $km = ( $keep_issued ? $keep_meta : array_fill( 0, 9, '' ) );
+        $km = ( $keep_issued ? $keep_meta : array_fill( 0, 10, '' ) );
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup of plugin-prefixed rows (LIKE match); no core API deletes by key prefix.
         $wpdb->query( $wpdb->prepare(
             "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name NOT IN ( %s, %s, %s, %s, %s )",
@@ -178,6 +211,8 @@ class OG_PSR_Activator {
             $ko[3],
             $ko[4]
         ) );
+        delete_option( 'woocommerce_ogpsr_recovery_question_settings' );
+        // Settings of the plugin's own WooCommerce e-mail.
         // 1b. Delete the plugin's transients (cached CSS / logo, preview order, scan results); they are stored as
         // '_transient_ogpsr_*' / '_transient_timeout_ogpsr_*' options, which the 'ogpsr_%' match above does not reach.
         $like_transient = $wpdb->esc_like( '_transient_ogpsr_' ) . '%';
@@ -189,7 +224,7 @@ class OG_PSR_Activator {
         $like_pm_upsr = $wpdb->esc_like( '_ogpsr_' ) . '%';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup of plugin-prefixed rows (LIKE match); no core API deletes by key prefix.
         $wpdb->query( $wpdb->prepare(
-            "DELETE FROM {$wpdb->postmeta} WHERE ( meta_key LIKE %s OR meta_key LIKE %s ) AND meta_key NOT IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s )",
+            "DELETE FROM {$wpdb->postmeta} WHERE ( meta_key LIKE %s OR meta_key LIKE %s ) AND meta_key NOT IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s )",
             $like_pm_psr,
             $like_pm_upsr,
             $km[0],
@@ -200,7 +235,8 @@ class OG_PSR_Activator {
             $km[5],
             $km[6],
             $km[7],
-            $km[8]
+            $km[8],
+            $km[9]
         ) );
         // 3. HPOS Meta Cleanup
         $order_meta_table = "{$wpdb->prefix}wc_orders_meta";
@@ -212,7 +248,7 @@ class OG_PSR_Activator {
             $safe_table = esc_sql( $order_meta_table );
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Uninstall cleanup of plugin-prefixed rows (LIKE match); no core API deletes by key prefix.
             $wpdb->query( $wpdb->prepare(
-                "DELETE FROM `{$safe_table}` WHERE ( meta_key LIKE %s OR meta_key LIKE %s ) AND meta_key NOT IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s )",
+                "DELETE FROM `{$safe_table}` WHERE ( meta_key LIKE %s OR meta_key LIKE %s ) AND meta_key NOT IN ( %s, %s, %s, %s, %s, %s, %s, %s, %s, %s )",
                 $like_psr,
                 $like_upsr,
                 $km[0],
@@ -223,7 +259,8 @@ class OG_PSR_Activator {
                 $km[5],
                 $km[6],
                 $km[7],
-                $km[8]
+                $km[8],
+                $km[9]
             ) );
         }
         // 3b. Delete the acceptance of the terms stored for each admin user.
@@ -231,6 +268,13 @@ class OG_PSR_Activator {
             'user',
             0,
             'ogpsr_terms_accepted',
+            '',
+            true
+        );
+        delete_metadata(
+            'user',
+            0,
+            'ogpsr_recovery_rules_seen',
             '',
             true
         );

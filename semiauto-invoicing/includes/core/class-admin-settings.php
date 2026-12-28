@@ -80,6 +80,11 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
                     'icon'   => 'dashicons-portfolio',
                     'method' => 'get_billing_settings',
                 ),
+                'recovery'  => array(
+                    'label'  => __( 'Recovery', 'semiauto-invoicing' ),
+                    'icon'   => 'dashicons-update',
+                    'method' => 'get_recovery_settings',
+                ),
                 'status'    => array(
                     'label'  => __( 'Status & Diagnostics', 'semiauto-invoicing' ),
                     'icon'   => 'dashicons-info-outline',
@@ -191,13 +196,15 @@ if ( !class_exists( 'OG_PSR_Settings' ) ) {
                 'barcode',
                 'extras',
                 'gateways',
-                'billing'
+                'billing',
+                'recovery'
             ), true );
             $hide_preview = $is_showcase || in_array( $section, array(
                 'status',
                 'gateways',
                 'storage',
-                'billing'
+                'billing',
+                'recovery'
             ), true );
             $layout_classes = array();
             if ( $hide_preview ) {

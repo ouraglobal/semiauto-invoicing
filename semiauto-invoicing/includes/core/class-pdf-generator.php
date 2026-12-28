@@ -525,7 +525,7 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
          * Refunds and the order status are left out, because neither changes a document that was already made.
          *
          * @param WC_Abstract_Order $document Order or refund.
-         * @return string Two hashes separated by a dash.
+         * @return string Hashes separated by dashes: the order, the settings, then parts added later.
          */
         public static function get_content_signature( $document ) {
             $number = static fn( $value ) => (string) round( (float) $value, 6 );
@@ -577,7 +577,8 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             ) as $key ) {
                 $settings[] = (string) OG_PSR_Settings::get( $key, '' );
             }
-            return md5( (string) wp_json_encode( $order ) ) . '-' . md5( (string) wp_json_encode( $settings ) );
+            $signature = md5( (string) wp_json_encode( $order ) ) . '-' . md5( (string) wp_json_encode( $settings ) );
+            return $signature;
         }
 
         /**
@@ -595,7 +596,14 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
                 return false;
             }
             $current = self::get_content_signature( $document );
-            return ( $order_only ? strtok( $current, '-' ) !== strtok( $made_from, '-' ) : $current !== $made_from );
+            if ( $order_only ) {
+                return strtok( $current, '-' ) !== strtok( $made_from, '-' );
+            }
+            // Only the parts both have are compared, so a document from before a part existed is not made again for it.
+            $current = explode( '-', $current );
+            $made_from = explode( '-', $made_from );
+            $parts = min( count( $current ), count( $made_from ) );
+            return array_slice( $current, 0, $parts ) !== array_slice( $made_from, 0, $parts );
         }
 
         /**
@@ -701,6 +709,30 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             } finally {
                 $this->bypass_cache = false;
             }
+        }
+
+        /**
+         * The code at the end of a document's file name, different for every document: a customer who knows the name of
+         * one document cannot derive the name of another one. A file created before 8.8.0 keeps its name.
+         *
+         * @param string                  $file_prefix   File name before the code, e.g. 'invoice-123-'.
+         * @param string                  $settings_hash Hash of the settings the document prints.
+         * @param string                  $dir           Folder of the document.
+         * @param string                  $ext           File extension without dot.
+         * @param WP_Filesystem_Base|null $fs            Filesystem.
+         * @return string 8 characters.
+         */
+        public static function get_document_code(
+            $file_prefix,
+            $settings_hash,
+            $dir,
+            $ext,
+            $fs
+        ) {
+            if ( $fs && $fs->exists( $dir . '/' . $file_prefix . $settings_hash . '.' . $ext ) ) {
+                return $settings_hash;
+            }
+            return substr( wp_hash( $settings_hash . '|' . $file_prefix . '|' . $ext ), 0, 8 );
         }
 
         /**
@@ -1012,8 +1044,14 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             }
             // Compute centralized settings hash for cache-busting (PHASE2-CACHE-001)
             $settings_hash = self::get_document_settings_signature( 'thermal', $order_id );
-            $file = $dir . '/thermal-' . $order_id . '-' . $settings_hash . '.pdf';
             $fs = $this->init_filesystem();
+            $file = $dir . '/thermal-' . $order_id . '-' . self::get_document_code(
+                'thermal-' . $order_id . '-',
+                $settings_hash,
+                $dir,
+                'pdf',
+                $fs
+            ) . '.pdf';
             // Check if file exists using WP_Filesystem (skipped while force-regenerating)
             if ( !$this->bypass_cache && $fs && $fs->exists( $file ) && self::is_file_of_order( wc_get_order( $order_id ), 'thermal', $file ) && !self::has_content_changed( wc_get_order( $order_id ), 'thermal' ) ) {
                 return $file;
@@ -1185,8 +1223,14 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             }
             // Compute centralized settings hash for active document type
             $settings_hash = self::get_document_settings_signature( $doc_type, $order_id );
-            $file = $dir . '/' . $file_prefix . $settings_hash . '.pdf';
             $fs = $this->init_filesystem();
+            $file = $dir . '/' . $file_prefix . self::get_document_code(
+                $file_prefix,
+                $settings_hash,
+                $dir,
+                'pdf',
+                $fs
+            ) . '.pdf';
             // Check if file exists using WP_Filesystem (skipped while force-regenerating)
             if ( !$this->bypass_cache && $fs && $fs->exists( $file ) && self::is_file_of_order( $order, 'a4', $file ) && ('' !== $variant || !self::has_content_changed( $order, 'a4' )) ) {
                 return $file;
@@ -1335,8 +1379,14 @@ if ( !class_exists( 'OG_PSR_PDF_Generator' ) ) {
             }
             // Compute centralized settings hash for Packaging-specific settings (PHASE2-CACHE-001)
             $settings_hash = self::get_document_settings_signature( 'packaging', $order_id );
-            $file = $dir . '/packaging-' . $order_id . '-' . $settings_hash . '.pdf';
             $fs = $this->init_filesystem();
+            $file = $dir . '/packaging-' . $order_id . '-' . self::get_document_code(
+                'packaging-' . $order_id . '-',
+                $settings_hash,
+                $dir,
+                'pdf',
+                $fs
+            ) . '.pdf';
             // Check if file exists using WP_Filesystem (skipped while force-regenerating)
             if ( !$this->bypass_cache && $fs && $fs->exists( $file ) && self::is_file_of_order( wc_get_order( $order_id ), 'packaging', $file ) && !self::has_content_changed( wc_get_order( $order_id ), 'packaging' ) ) {
                 return $file;

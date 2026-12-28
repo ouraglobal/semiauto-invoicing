@@ -339,9 +339,10 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
         const PROTECTION_MANUAL_OPTION = 'ogpsr_storage_protection_manual';
 
         /**
-         * File name of the temporary HTTP test file.
+         * File name of the temporary HTTP test file. A PDF name on purpose: a proxy in front of the web server (often
+         * nginx before Apache) can serve files by their extension and ignore the protection file.
          */
-        const PROTECTION_PROBE_FILE = 'ogpsr-protection-probe.txt';
+        const PROTECTION_PROBE_FILE = 'ogpsr-protection-probe.pdf';
 
         /**
          * Web server type of the current request.
@@ -431,24 +432,82 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
         }
 
         /**
+         * Automatic storage protection test (daily, and after an installation or update). A protection file alone does
+         * not prove that the web server obeys it. Only a clear answer is recorded: a test that could not reach the site
+         * changes nothing, so a short network problem never stops the documents of a shop.
+         *
+         * @return string protected, exposed or unknown.
+         */
+        public static function run_automatic_protection_check() {
+            // The protection files must exist first: without them every server would serve the test file.
+            self::ensure_directory_security();
+            $status = self::request_protection_probe();
+            if ( 'protected' === $status && !self::is_site_reachable_from_server() ) {
+                // A firewall or a password before the whole site refuses every request, so this proves nothing.
+                $status = 'unknown';
+            }
+            if ( 'unknown' !== $status ) {
+                self::record_protection_status( $status, self::get_server_type(), 'probe' );
+            }
+            if ( 'exposed' === $status && class_exists( 'OG_PSR_Logger' ) ) {
+                OG_PSR_Logger::error( 'Storage protection test: a file in the documents folder could be downloaded from the web. No documents are created until the folder is protected.' );
+            }
+            return $status;
+        }
+
+        /**
+         * Whether a public file of the plugin can be requested from the server itself (counter-check of the test).
+         *
+         * @return bool
+         */
+        private static function is_site_reachable_from_server() {
+            $response = self::request_own_file( OG_PSR_URL . 'assets/css/ogpsr-frontend.css' );
+            return !is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response );
+        }
+
+        /**
+         * Loopback request to a file of this site (never on page loads).
+         *
+         * @param string $url URL of this site.
+         * @return array|WP_Error
+         */
+        private static function request_own_file( $url ) {
+            // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_remote_get_wp_remote_get -- vip_safe_wp_remote_get() exists only on WordPress VIP.
+            return wp_remote_get( $url, array(
+                'timeout'     => 3,
+                'redirection' => 0,
+                'sslverify'   => (bool) apply_filters( 'https_local_ssl_verify', false ),
+            ) );
+        }
+
+        /**
+         * HTTP test started by the merchant: the result is always recorded.
+         *
+         * @return string protected, exposed or unknown.
+         */
+        public static function run_protection_probe() {
+            $status = self::request_protection_probe();
+            self::record_protection_status( $status, self::get_server_type(), 'probe' );
+            return $status;
+        }
+
+        /**
          * HTTP test: writes a temporary file into the storage folder, requests its public URL and removes it. A 401 /
          * 403 / 404 / 410 answer means the folder is not served (protected); the file's content coming back means it is
          * downloadable (exposed); anything else (loopback blocked, timeout, storage outside the uploads folder) is unknown.
          *
          * @return string protected, exposed or unknown.
          */
-        public static function run_protection_probe() {
+        private static function request_protection_probe() {
             global $wp_filesystem;
             if ( empty( $wp_filesystem ) ) {
                 require_once ABSPATH . 'wp-admin/includes/file.php';
                 WP_Filesystem();
             }
-            $server = self::get_server_type();
             $root = self::resolve_upload_root();
             $uploads = wp_upload_dir();
             $base = wp_normalize_path( (string) $uploads['basedir'] );
             if ( empty( $wp_filesystem ) || '' === $base || !self::is_path_within( $root, $base ) ) {
-                self::record_protection_status( 'unknown', $server, 'probe' );
                 return 'unknown';
             }
             if ( !$wp_filesystem->is_dir( $root ) ) {
@@ -457,18 +516,11 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
             $file = trailingslashit( $root ) . self::PROTECTION_PROBE_FILE;
             $token = 'ogpsr-probe-' . wp_generate_password( 24, false, false );
             if ( !$wp_filesystem->put_contents( $file, $token, FS_CHMOD_FILE ) ) {
-                self::record_protection_status( 'unknown', $server, 'probe' );
                 return 'unknown';
             }
             $relative = ltrim( substr( wp_normalize_path( $root ), strlen( untrailingslashit( $base ) ) ), '/' );
             $url = trailingslashit( (string) $uploads['baseurl'] ) . (( '' !== $relative ? trailingslashit( $relative ) : '' )) . self::PROTECTION_PROBE_FILE;
-            // Loopback request to this site's own uploads URL (an admin-triggered test, not on page loads).
-            // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.wp_remote_get_wp_remote_get -- vip_safe_wp_remote_get() exists only on WordPress VIP.
-            $response = wp_remote_get( $url, array(
-                'timeout'     => 3,
-                'redirection' => 0,
-                'sslverify'   => (bool) apply_filters( 'https_local_ssl_verify', false ),
-            ) );
+            $response = self::request_own_file( $url );
             $wp_filesystem->delete( $file );
             $status = 'unknown';
             if ( !is_wp_error( $response ) ) {
@@ -484,7 +536,6 @@ if ( !class_exists( 'OG_PSR_Security' ) ) {
                     $status = 'protected';
                 }
             }
-            self::record_protection_status( $status, $server, 'probe' );
             return $status;
         }
 

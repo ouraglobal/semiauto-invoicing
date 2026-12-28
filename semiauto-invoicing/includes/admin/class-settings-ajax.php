@@ -182,6 +182,8 @@ if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
             }
             $pdf_gen = new OG_PSR_PDF_Generator();
             $file_path = null;
+            // Known before the file is made: an issued invoice without a PDF gets its first one now.
+            $was_kept = 'a4' === $format && '' !== $pdf_gen->get_issued_file( wc_get_order( $order_id ), '_ogpsr_a4_path' );
             try {
                 switch ( $format ) {
                     case 'thermal':
@@ -220,7 +222,7 @@ if ( !class_exists( 'OG_PSR_Settings_AJAX' ) ) {
                         $email_sent = OG_PSR_Settings_Helpers::send_to_customer_email( $order_id, $file_path, $format );
                     }
                     $msg = __( 'File regenerated successfully.', 'semiauto-invoicing' );
-                    if ( 'a4' === $format && OG_PSR_PDF_Generator::is_document_locked( wc_get_order( $order_id ) ) ) {
+                    if ( $was_kept ) {
                         $msg = __( 'This document was issued, so it was kept unchanged. Corrections are made with a new document.', 'semiauto-invoicing' );
                     } elseif ( false !== OG_PSR_Document_Registry::get_meta_key( $format ) && OG_PSR_PDF_Generator::is_personal_data_erased( wc_get_order( $order_id ) ) ) {
                         $msg = __( 'The customer\'s personal data was erased from this order, so the existing document was kept unchanged.', 'semiauto-invoicing' );

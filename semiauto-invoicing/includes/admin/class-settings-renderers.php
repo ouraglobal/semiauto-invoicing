@@ -446,6 +446,17 @@ if ( !class_exists( 'OG_PSR_Settings_Renderers' ) ) {
                         __( 'Audit-ready: issued documents are locked, numbers have no gaps, nothing can be deleted by accident, and your accountant gets a CSV export.', 'semiauto-invoicing' )
                     ),
                 ),
+                'recovery' => array(
+                    'icon'     => 'dashicons-update',
+                    'title'    => __( 'E-Invoices That Look After Themselves', 'semiauto-invoicing' ),
+                    'subtitle' => __( 'When an e-invoice cannot be sent, the plugin tries again on its own and tells you when it needs you.', 'semiauto-invoicing' ),
+                    'features' => array(
+                        __( 'Failed e-invoices are tried again automatically, with a limit you choose.', 'semiauto-invoicing' ),
+                        __( 'Unclear results are checked with the provider first, so that nothing is sent twice.', 'semiauto-invoicing' ),
+                        __( 'A plain next step for every problem, on the order and in one list.', 'semiauto-invoicing' ),
+                        __( 'Orders and amounts are never changed, every step is recorded, and you can switch it off at any time.', 'semiauto-invoicing' )
+                    ),
+                ),
                 'storage'  => array(
                     'icon'     => 'dashicons-database',
                     'title'    => __( 'Keep Every Document Safe and Tidy', 'semiauto-invoicing' ),

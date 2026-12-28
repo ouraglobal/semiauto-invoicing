@@ -23,7 +23,7 @@ final class OG_PSR_Document_Trigger_Manager {
     /**
      * Attempts to create a missing document before the shop is told.
      */
-    private const CHECK_ATTEMPTS = 3;
+    const CHECK_ATTEMPTS = 3;
 
     private const DOCUMENT_SETTINGS = array(
         'thermal'   => 'ogpsr_thermal_generation_trigger',

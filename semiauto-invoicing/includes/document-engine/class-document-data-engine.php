@@ -435,7 +435,9 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             $meta_source_order = ( $billing_source_order && method_exists( $billing_source_order, 'get_meta_data' ) ? $billing_source_order : $order );
             if ( in_array( 'custom_fields', $enabled_fields, true ) && method_exists( $meta_source_order, 'get_meta_data' ) ) {
                 foreach ( $meta_source_order->get_meta_data() as $meta ) {
-                    if ( !is_protected_meta( $meta->key ) && 0 !== strpos( $meta->key, '_' ) ) {
+                    // Entries this plugin and WooCommerce keep for themselves are not the shop's own checkout fields.
+                    $is_internal = 'is_vat_exempt' === $meta->key || 1 === preg_match( '#(?:^|[_/-])ogpsr[_/-]#', $meta->key );
+                    if ( !$is_internal && !is_protected_meta( $meta->key ) && 0 !== strpos( $meta->key, '_' ) ) {
                         $custom_fields[] = array(
                             'label' => str_replace( array('_', '-'), ' ', ucfirst( $meta->key ) ),
                             'value' => ( is_array( $meta->value ) ? implode( ', ', $meta->value ) : (string) $meta->value ),
@@ -1037,12 +1039,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             if ( !is_object( $order ) || !method_exists( $order, 'get_items' ) ) {
                 return $rates;
             }
-            $tax_items = $order->get_items( 'tax' );
-            if ( empty( $tax_items ) && $order instanceof WC_Order_Refund ) {
-                $parent = wc_get_order( $order->get_parent_id() );
-                $tax_items = ( $parent ? $parent->get_items( 'tax' ) : array() );
-            }
-            foreach ( (array) $tax_items as $tax_item ) {
+            foreach ( self::get_recorded_tax_items( $order ) as $tax_item ) {
                 if ( !$tax_item instanceof WC_Order_Item_Tax ) {
                     continue;
                 }
@@ -1054,6 +1051,54 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
                 );
             }
             return $rates;
+        }
+
+        /**
+         * Tax lines that state the rates of a document, the decisive one last. WooCommerce gives a refund the rate of the
+         * day it is made; the goods were sold at the rate of the order, so the order's tax lines decide (e.g. food sold in
+         * Japan at 8% and returned after the change to 1%). A refund that is not saved (credit note of a summary invoice)
+         * carries the tax lines of all its orders itself.
+         *
+         * @param mixed $order Order or refund.
+         * @return WC_Order_Item_Tax[]
+         */
+        private static function get_recorded_tax_items( $order ) : array {
+            if ( !is_object( $order ) || !method_exists( $order, 'get_items' ) ) {
+                return array();
+            }
+            $own = array_values( (array) $order->get_items( 'tax' ) );
+            if ( $order instanceof WC_Order_Refund ) {
+                $parent = wc_get_order( $order->get_parent_id() );
+                $of_parent = ( $parent ? array_values( (array) $parent->get_items( 'tax' ) ) : array() );
+                $own = ( $order->get_id() > 0 ? array_merge( $own, $of_parent ) : array_merge( $of_parent, $own ) );
+            }
+            return array_values( array_filter( $own, static function ( $item ) {
+                return $item instanceof WC_Order_Item_Tax;
+            } ) );
+        }
+
+        /**
+         * Percentage of a tax rate as WooCommerce recorded it on the order. The rate table says what applies today, so it
+         * is read only when the order records nothing (orders of WooCommerce before 3.7).
+         *
+         * @param mixed $order   Order or refund.
+         * @param int   $rate_id WooCommerce tax rate ID.
+         * @return float|null Null when the order records no percentage for this rate.
+         */
+        public static function get_recorded_rate_percent( $order, $rate_id ) : ?float {
+            $recorded = null;
+            foreach ( self::get_recorded_tax_items( $order ) as $tax_item ) {
+                $percent = $tax_item->get_rate_percent();
+                if ( (int) $tax_item->get_rate_id() !== (int) $rate_id || null === $percent || '' === $percent ) {
+                    continue;
+                }
+                // Tax without a percentage: written by an import that did not record the rate.
+                if ( 0.0 === (float) $percent && 0.0 !== round( abs( (float) $tax_item->get_tax_total() ) + abs( (float) $tax_item->get_shipping_tax_total() ), 2 ) ) {
+                    continue;
+                }
+                $recorded = (float) $percent;
+            }
+            return $recorded;
         }
 
         /**

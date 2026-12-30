@@ -1,0 +1,233 @@
+/* Quotes: form and live preview. Loaded after ogpsr-sales-documents-admin.css, only on the pages of the quotes. */
+
+@media (min-width: 961px) {
+    .ogpsr-quote .ogpsr-ws-cols {
+        grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    }
+}
+
+.ogpsr-quote-wide {
+    grid-column: 1 / -1;
+}
+
+.ogpsr-quote-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+}
+
+.ogpsr-workspace .ogpsr-quote :is(.ogpsr-ws-field, .ogpsr-quote-line) :is(input[type="text"], input[type="email"], input[type="date"], select, textarea) {
+    width: 100%;
+    max-width: none;
+    min-height: 36px;
+    margin: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.ogpsr-workspace .ogpsr-quote-check input[type="checkbox"] {
+    width: 16px;
+    min-height: 16px;
+    margin: 0 6px 0 0;
+}
+
+.ogpsr-quote-check label {
+    font-weight: 400;
+}
+
+.ogpsr-quote .select2-container {
+    width: 100% !important;
+}
+
+.ogpsr-quote .select2-container .select2-selection--single {
+    height: 36px;
+    border-color: #cbd5e1;
+    border-radius: 6px;
+}
+
+.ogpsr-quote .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 34px;
+}
+
+.ogpsr-quote .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 34px;
+}
+
+.ogpsr-quote-more summary {
+    margin-bottom: 12px;
+    font-weight: 600;
+    color: #2271b1;
+    cursor: pointer;
+}
+
+/* Items */
+.ogpsr-quote-add {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.ogpsr-quote-line {
+    display: grid;
+    grid-template-columns: 90px 120px minmax(0, 1fr) auto;
+    gap: 8px 10px;
+    align-items: end;
+    margin: 0;
+    padding: 12px 0;
+    border: 0;
+    border-top: 1px solid #f1f5f9;
+}
+
+.ogpsr-quote-line__name {
+    grid-column: 1 / -1;
+}
+
+.ogpsr-quote-line.is-product .ogpsr-quote-line__tax {
+    display: none;
+}
+
+.ogpsr-quote-line .ogpsr-quote-line__remove {
+    grid-column: -2;
+}
+
+.ogpsr-quote-line label > span {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.ogpsr-workspace .ogpsr-quote-line .ogpsr-quote-line__remove {
+    min-height: 36px;
+    padding: 0 8px;
+    color: #64748b;
+}
+
+.ogpsr-quote-line__remove .dashicons {
+    vertical-align: middle;
+}
+
+.ogpsr-quote-line__hint {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.ogpsr-quote-line__hint:empty {
+    display: none;
+}
+
+/* Preview */
+.ogpsr-quote-side {
+    position: sticky;
+    top: 46px;
+}
+
+.ogpsr-quote-paper {
+    position: relative;
+    min-height: 80px;
+}
+
+/* The shape of an A4 page, as high as the window allows with the total and the buttons below it. */
+.ogpsr-quote-paper iframe {
+    height: auto;
+    aspect-ratio: 210 / 297;
+    max-height: max(300px, calc(100vh - 430px));
+}
+
+.ogpsr-quote-paper iframe.is-next {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ogpsr-quote [hidden] {
+    display: none !important;
+}
+
+.ogpsr-quote-paper__empty {
+    margin: 0;
+    padding: 30px 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    text-align: center;
+    color: #64748b;
+}
+
+.ogpsr-quote-errors,
+.ogpsr-quote-message {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-left: 4px solid #d97706;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.ogpsr-quote-errors li {
+    margin: 0 0 4px;
+}
+
+.ogpsr-quote-totals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    margin: 0;
+    color: #475569;
+}
+
+.ogpsr-quote-totals dd {
+    margin: 0;
+    text-align: right;
+}
+
+.ogpsr-workspace .ogpsr-quote-total {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 16px;
+    color: #0f172a;
+}
+
+.ogpsr-quote-state {
+    min-height: 18px;
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.ogpsr-quote-search {
+    margin-top: 12px;
+}
+
+@media (max-width: 960px) {
+    .ogpsr-quote-side {
+        position: static;
+    }
+}
+
+@media (max-width: 782px) {
+    .ogpsr-quote-grid,
+    .ogpsr-quote-add {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ogpsr-quote-line {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ogpsr-quote-line .ogpsr-quote-line__remove {
+        justify-self: end;
+    }
+
+    .ogpsr-quote-paper {
+        min-height: 0;
+    }
+}

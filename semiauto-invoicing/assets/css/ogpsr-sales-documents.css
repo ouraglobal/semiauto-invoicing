@@ -1,0 +1,35 @@
+/* PDF of the sales documents. Added after the styles of the invoice (ogpsr-document-template.css). */
+
+.ogpsr-sales-seller {
+    font-size: 10px;
+    color: #475569;
+}
+
+.ogpsr-address-table td,
+.ogpsr-summary-table td {
+    vertical-align: top;
+}
+
+.ogpsr-address-table td.ogpsr-sales-from,
+.ogpsr-summary-table td.ogpsr-sales-payments {
+    padding-right: 12px;
+}
+
+.ogpsr-sales-payments {
+    font-size: 10px;
+}
+
+.ogpsr-sales-amount-value {
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.ogpsr-sales-open {
+    font-weight: bold;
+}
+
+.ogpsr-sales-note {
+    margin-top: 6px;
+    font-size: 11px;
+}

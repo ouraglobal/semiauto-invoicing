@@ -1,0 +1,211 @@
+/**
+ * Form "Request a quote" on the website.
+ *
+ * Fonts and colors come from the theme. Loaded through OG_PSR_Request_Assets (wp_enqueue_style).
+ */
+
+.ogpsr-rf,
+.ogpsr-rf * {
+	box-sizing: border-box;
+}
+
+.ogpsr-rf {
+	max-width: 720px;
+	overflow-wrap: anywhere;
+}
+
+.ogpsr-rf__intro {
+	margin: 0 0 20px;
+}
+
+.ogpsr-rf__fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.ogpsr-rf__field {
+	grid-column: 1 / -1;
+	min-width: 0;
+}
+
+.ogpsr-rf__field--half {
+	grid-column: auto;
+}
+
+.ogpsr-rf [hidden] {
+	display: none !important;
+}
+
+.ogpsr-rf__label {
+	display: block;
+	margin: 0 0 6px;
+	font-weight: 600;
+}
+
+.ogpsr-rf__optional {
+	font-weight: 400;
+	opacity: 0.8;
+}
+
+.ogpsr-rf__help {
+	display: block;
+	margin: 0 0 6px;
+	font-size: 0.9em;
+	opacity: 0.85;
+}
+
+.ogpsr-rf :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+	display: block;
+	width: 100%;
+	max-width: none;
+	min-height: 46px;
+	margin: 0;
+	padding: 10px 12px;
+	border: 1px solid #767676;
+	border-radius: 6px;
+	background-color: #ffffff;
+	color: #1e1e1e;
+	font: inherit;
+	font-size: max(16px, 1em);
+	line-height: 1.4;
+}
+
+.ogpsr-rf textarea {
+	resize: vertical;
+}
+
+.ogpsr-rf :is(input, select, textarea, button, summary, a, p, div):focus-visible {
+	outline: 3px solid #136cfc;
+	outline-offset: 2px;
+}
+
+.ogpsr-rf__product {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 90px 46px;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.ogpsr-rf__product:only-of-type {
+	grid-template-columns: minmax(0, 1fr) 90px;
+}
+
+.ogpsr-rf__product:only-of-type .ogpsr-rf__remove {
+	display: none;
+}
+
+.ogpsr-rf :is(.ogpsr-rf__add, .ogpsr-rf__remove) {
+	min-height: 44px;
+	margin: 0;
+	padding: 8px 14px;
+	border: 1px solid currentcolor;
+	border-radius: 6px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.ogpsr-rf .ogpsr-rf__remove {
+	padding: 0;
+	font-size: 22px;
+}
+
+.ogpsr-rf__check {
+	position: relative;
+	margin: 20px 0 0;
+	padding-left: 32px;
+}
+
+.ogpsr-rf__check > input {
+	position: absolute;
+	top: 3px;
+	left: 0;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+}
+
+.ogpsr-rf__privacy {
+	margin: 20px 0 0;
+	font-size: 0.9em;
+}
+
+.ogpsr-rf__error {
+	display: block;
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.ogpsr-rf__error:not(:empty) {
+	margin-top: 4px;
+}
+
+.ogpsr-rf .ogpsr-rf__field.has-error :is(input, select, textarea) {
+	border-color: #b32d2e;
+}
+
+.ogpsr-rf :is(.ogpsr-rf__problem, .ogpsr-rf__done) {
+	margin: 20px 0;
+	padding: 14px 18px;
+	border-left: 4px solid #b32d2e;
+	background: #fcf0f1;
+	color: #1e1e1e;
+}
+
+.ogpsr-rf .ogpsr-rf__done {
+	border-left-color: #15803d;
+	background: #f0fdf4;
+	white-space: pre-line;
+}
+
+.ogpsr-rf .ogpsr-rf__send.ogpsr-rf__send {
+	min-height: 48px;
+	margin: 20px 0 0;
+	cursor: pointer;
+}
+
+.ogpsr-rf .ogpsr-rf__send[aria-disabled="true"] {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.ogpsr-rf__trap {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.ogpsr-rf-product {
+	clear: both;
+	margin: 20px 0;
+}
+
+.ogpsr-rf-product > summary {
+	display: inline-block;
+	list-style: none;
+	cursor: pointer;
+}
+
+.ogpsr-rf-product > summary::-webkit-details-marker {
+	display: none;
+}
+
+.ogpsr-rf-product > .ogpsr-rf {
+	margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+	.ogpsr-rf__field--half {
+		grid-column: 1 / -1;
+	}
+
+	.ogpsr-rf .ogpsr-rf__send {
+		width: 100%;
+	}
+}

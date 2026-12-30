@@ -775,7 +775,7 @@ if ( !class_exists( 'OG_PSR_Document_Data_Engine' ) ) {
             if ( method_exists( $order, 'get_tax_totals' ) ) {
                 foreach ( $order->get_tax_totals() as $code => $tax_obj ) {
                     $tax_breakdown[] = array(
-                        'label'  => self::add_tax_rate_to_label( $tax_obj->label, array($order_tax_rates[(int) ($tax_obj->rate_id ?? 0)]['percent'] ?? '') ),
+                        'label'  => self::add_tax_rate_to_label( $tax_obj->label, $tax_row_percents[sanitize_title( $code )] ?? array() ),
                         'amount' => wc_price( (float) $tax_obj->amount, array(
                             'currency' => $currency,
                         ) ),

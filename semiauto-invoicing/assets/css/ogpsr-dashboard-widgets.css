@@ -1,0 +1,169 @@
+/* Widgets on the WordPress dashboard. They look like the widgets of WordPress; every rule is limited to .ogpsr-dw. */
+
+.ogpsr-dw {
+    margin: -11px -12px -12px;
+    transition: opacity 0.2s ease;
+}
+
+.ogpsr-dw.is-loading {
+    opacity: 0.6;
+}
+
+.ogpsr-dw-wait,
+.ogpsr-dw > .hide-if-js {
+    margin: 0;
+    padding: 12px;
+    color: #646970;
+}
+
+.ogpsr-dw ul {
+    margin: 0;
+}
+
+.ogpsr-dw li {
+    margin: 0;
+}
+
+/* Numbers */
+.ogpsr-dw-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    border-bottom: 1px solid #f0f0f1;
+    background: #f0f0f1;
+}
+
+/* Four numbers: two and two, so no place stays empty. */
+.ogpsr-dw-tiles--4 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.ogpsr-dw-tiles li {
+    background: #ffffff;
+}
+
+.ogpsr-dw-tile {
+    display: block;
+    height: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    color: #50575e;
+    text-decoration: none;
+}
+
+.ogpsr-dw-tile:hover,
+.ogpsr-dw-tile:focus {
+    background: #f6f7f7;
+    color: #2271b1;
+}
+
+.ogpsr-dw-tile strong {
+    display: block;
+    margin: 4px 0 2px;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #1d2327;
+}
+
+.ogpsr-dw-tile--error strong {
+    color: #b32d2e;
+}
+
+.ogpsr-dw-tile--warning strong {
+    color: #996800;
+}
+
+.ogpsr-dw-tile__label,
+.ogpsr-dw-tile__detail {
+    display: block;
+}
+
+.ogpsr-dw-tile__detail {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #646970;
+}
+
+/* Lines */
+#dashboard-widgets .ogpsr-dw h3 {
+    margin: 0;
+    padding: 12px 12px 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.ogpsr-dw-rows {
+    padding: 0 12px 8px;
+}
+
+.ogpsr-dw-rows li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+}
+
+.ogpsr-dw-rows li + li {
+    border-top: 1px solid #f0f0f1;
+}
+
+.ogpsr-dw-rows .dashicons {
+    flex: none;
+    color: #8c8f94;
+}
+
+.ogpsr-dw-rows__text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ogpsr-dw-state {
+    flex: none;
+    max-width: 45%;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #f0f0f1;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #50575e;
+}
+
+.ogpsr-dw-state--ok {
+    background: #edfaef;
+    color: #00600f;
+}
+
+.ogpsr-dw-state--warning {
+    background: #fcf9e8;
+    color: #755100;
+}
+
+.ogpsr-dw-state--error {
+    background: #fcf0f1;
+    color: #8a2424;
+}
+
+/* Links and time */
+.ogpsr-dw-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 10px 12px;
+    border-top: 1px solid #f0f0f1;
+}
+
+.ogpsr-dw-foot__time {
+    margin-left: auto;
+    color: #646970;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ogpsr-dw {
+        transition: none;
+    }
+}

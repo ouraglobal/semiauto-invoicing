@@ -429,6 +429,13 @@ body {
     padding-top: 5px;
 }
 
+/* Darker and longer dashes than the dividers inside the receipt, across the whole roll. */
+.ogpsr-format-thermal .ogpsr-thermal-cut-line {
+    margin-top: 14px;
+    border-top: 2px dashed #0f172a;
+    height: 0;
+}
+
 /* ==========================================================================
    Thermal Roll-Specific Responsive Adjustments (44mm, 58mm, 80mm)
    ========================================================================== */

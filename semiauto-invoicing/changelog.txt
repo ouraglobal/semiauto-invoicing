@@ -1,5 +1,125 @@
 == Changelog ==
 
+= 9.9.1 =
+[//]: # fs_premium_only_begin
+* Premium: New: widget "E-invoicing" on the WordPress dashboard: sent, accepted, rejected and unclear e-invoices, credit notes and corrections, deadlines, recovery, received documents and the state of each provider.
+* Premium: New: the form for a new invoice also takes the customer's tax number and purchase order number, for the invoice and the e-invoice.
+* Premium: New: the page of a quote asks for the e-invoicing details the checkout would have asked, for example VAT number, Leitweg-ID or Peppol ID. The fields follow the customer's country and your checkout settings, and entries are checked in the same way.
+* Premium: New: what the e-invoice needs by its official rule is marked, before and after accepting. Customers can always accept without it, and amounts never change. The quote tells you what is still missing. You can switch this off in Quotes > Settings.
+* Premium: Fixed: orders with two VAT rates saved with WooCommerce's "Update" button. The VAT breakdown on the invoice and the e-invoice counted items at the lower rate with the other rate, or the e-invoice was refused. Order totals were always right. Documents already created stay as they are: check such orders, then use "Regenerate", or a correction if the invoice was already sent.
+[//]: # fs_premium_only_end
+* Free: New: write an invoice yourself. Documents > New invoice asks for customer, items and payment on one page and shows the total while you type. It saves a normal WooCommerce order and its invoice, with your design and the next number. Send it at once, or only create it.
+* Free: New: say how the invoice is paid: by bank transfer, online, or already paid with the day and the way. WooCommerce sends the customer no e-mail of its own while you enter it. Sending the form twice makes one order.
+* Free: New: return slip. One page for the parcel with your return address, the items the customer still has, and boxes for refund, exchange or a faulty item. Consumers in the EU and the United Kingdom can also declare their withdrawal on it.
+* Free: New: gift receipt. It shows what was bought and until when it can be exchanged, without prices, payment or the name of the buyer.
+* Free: New: both are in Documents > Returns and gifts and in the order, with their own settings. Customers find the ones you sent under My Documents.
+* Free: New: two widgets on the WordPress dashboard. "Documents" shows unpaid and overdue invoices, what needs attention and the latest documents. "Quotes" shows which are sent, accepted, declined or expired and what to do next. Hide each one under Screen Options, choose 7, 30 or 90 days with "Configure".
+* Free: The box for these documents in an order is now called "More documents".
+* Free: A short note below the lists of documents, payment requests, reminders, quotes and the quote form describes what the Premium version adds there.
+* Free: Block "Request a quote": the editor loads the forms only once, shows the line breaks of the introduction and offers "Try again" when the forms cannot be loaded.
+* Free: Thermal receipts end with a cut line across the paper roll, so you see where to cut. Receipts you already created stay as they are; "Regenerate" adds the line.
+* Free: Fixed: quotes, receipts and payment requests name every VAT rate of the order, e.g. "VAT (19% + 7%)", also when both rates have the same name in WooCommerce. The amounts were always right.
+
+= 9.8.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: customer statements. Payments > Statements shows every customer with an open amount. Choose a period, check the statement, then send it by e-mail as a PDF.
+* Premium: New: a statement lists the amount open before the period, every invoice, credit note, payment and repayment with its number, and what is open at the end, with due dates and days overdue. Payments after the period are not included, and the page tells you when there are some.
+* Premium: New: everything is taken from your orders and refunds, which never change. Several currencies are kept apart, orders bought without signing in are included, and a corrected invoice does not count a payment twice.
+* Premium: New: the e-mail links each open order to its payment page. Once an order is paid, its link is gone. Customers find the statements you sent under My Documents.
+* Premium: New: when a payment or refund is entered later for the same period, the page says so and offers a new version instead of the old one.
+* Premium: New: settings for the usual period, the bank account, the number prefix and your own text.
+[//]: # fs_premium_only_end
+* Free: The tab Payments > Statements describes the customer statements of the Premium version.
+
+= 9.7.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: deposits. Enter a percentage or an amount on a quote, with an optional second payment and the days they are due. The customer sees every payment on the quote before accepting it.
+* Premium: New: all payments belong to the one order, each with its own payment link, by e-mail, on the page of the quote and in the customer account. The order is on hold after the deposit and paid after the last payment. Items and amounts never change.
+* Premium: New: bank transfer works at once: the customer gets your bank account and a reference, and you note the money when it arrives. Until then the customer can still change to another method. Card and other methods are offered for payments in parts once you have tested them with a payment and a refund.
+* Premium: New: an advance invoice for each payment before the last one, attached to the confirmation for the customer. None is made in Norway and for VAT-free goods to companies in other EU countries. You can choose "Manually only".
+* Premium: New: refunds through the payment method go back to the payment they came from. If a payment cannot be paid back by itself, you are told before any money moves.
+* Premium: New: the quote, the order and the dashboard show what is paid, open and overdue. You can split an unpaid order later, change the days, or ask for the whole amount again.
+* Premium: New: automatic payment reminders, up to three per invoice, on the days and at the hour you choose. Off until you switch them on; for companies only, unless you include private customers. They stop when the order is paid, cancelled or refunded, and you can pause them for one order.
+* Premium: New: for payments in parts, a reminder asks only for the payment that is overdue, with its own payment link.
+* Premium: UAE: after a deposit or advance, the final e-invoice covers only the remaining amount and refers to the advance invoices, as the UAE guidelines of 25 November 2026 require. The VAT of the advance is not stated twice. If everything was invoiced in advance, no final e-invoice is made. Credit notes refer to all of these invoices. The order itself never changes.
+* Premium: UAE: buyer details follow Appendix 6 of the UAE guidelines of 25 November 2026. The e-invoice states the buyer's TIN, a buyer that has not started with e-invoicing is no longer refused, and out-of-scope sales abroad are no longer marked as exports. A-Cube also sends UAE e-invoices of buyers without a Peppol ID. Credit note reasons are shown in words, and the window before an e-invoice asks only for what the buyer's country needs.
+* Premium: Fixed: entries in the e-invoicing box of an order are now also saved with WooCommerce's "Update" button. The UAE transaction type is now also saved with the box's own button. Dates that do not exist are refused.
+* Premium: Fixed: automatic reminders of quotes leave shortly after the time you chose, no longer up to an hour later. The page of the quote says when a due reminder goes out.
+[//]: # fs_premium_only_end
+* Free: New: payment reminders. Payments > Reminders lists every overdue invoice with its open amount. You see the reminder first, then send it with one click; it names a new date to pay and has the invoice attached. At most three per invoice, the next one only after the date of the one before.
+* Free: New: a reminder contains no fees and no interest, and changes nothing in the order. You can also print it and note that you gave it to the customer yourself.
+
+= 9.6.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: form builder with live preview in the look of your website, for computer and phone. Build several forms from templates; add choices, dates, numbers and files; drag them into order; show a field only when it is needed.
+* Premium: New: each form has its own recipients, colors and an automatic confirmation to the customer. Files are kept protected, and only you can download them.
+* Premium: New: ask on the form whether you may send reminders, and send automatic ones only to customers who agreed. The words and the time are kept with the quote.
+* Premium: New: automatic reminders for quotes without an answer: up to two after sending and one before the last day, on the days and at the hour you choose. Each has the items, the total, the PDF and the private link. Off until you switch it on.
+* Premium: New: reminders stop by themselves when the customer accepts, declines or writes to you, and when you change the quote. Customers can stop all reminders with one click; this then counts for all their quotes.
+* Premium: New: the page of a quote shows sent and planned reminders. Send one by hand, pause them for one quote, or note that a customer wants none. A reminder that cannot be sent is reported to you.
+* Premium: New: reminders go to companies only, unless you include private customers. A test copy of your shop sends none by itself.
+[//]: # fs_premium_only_end
+* Free: New: a form with which visitors ask you for a quote. Put it on any page with the block "Request a quote" or the shortcode [ogpsr_request_quote], or show it as a button on product pages (all products, or those without a price or stock).
+* Free: New: every request arrives by e-mail and in the new tab "Requests" under Quotes. One click fills in the quote with the customer, the products and your prices; you check it before anything is sent.
+* Free: New: an unseen robot check without pictures, cookies or another company. Choose the fields, texts and privacy check mark, and how long requests are kept. Privacy export and erasure include them.
+
+= 9.5.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: customers can ask a question or request a change on the page of the quote. The list shows the last message, the dashboard tells you when somebody waits, and you answer from the page of the quote.
+* Premium: New: your own texts on the buttons, a button for each payment method you choose, two buttons with your own link and one to call you. For private customers in the EU, the button to accept keeps the words the law prescribes.
+* Premium: New: an accepted quote can become an order at once, so that the customer can pay right away.
+* Premium: New: the order shows the whole way from the first version to the payment: versions, messages, acceptance and order.
+[//]: # fs_premium_only_end
+* Free: New: every quote has a private link for its customer, who can read it, download the PDF, accept or decline it without an account. The link is in the e-mail of the quote, stays the same when the quote changes and leads to the payment once it is an order.
+* Free: New: your own terms for quotes on that page, with a check mark the customer has to tick. The accepted text, the name and the time are kept with the order and are part of the confirmation e-mail.
+* Free: New: the customer accepts one exact version. If you change the quote afterwards, the customer has to accept the new version. List and dashboard show accepted quotes; you turn them into an order.
+* Free: New: companies can accept online by default. Private customers can once you allow it, and the plugin says what is still missing for the right of withdrawal in the EU.
+* Free: Changed: more connection points for developers in the quotes.
+
+= 9.4.0 =
+* Free: New: "Quotes" in the new menu: offer products or your own items at a price, before there is an order. While you type, a live preview shows the PDF and the total as your customer will get them. WooCommerce calculates prices and taxes.
+* Free: New: a quote has its own numbers, a last day, unit prices, the total without and with tax, your conditions and lines to sign. Send it by e-mail, or save it as a draft first.
+* Free: New: the list shows what each quote needs next: continue a draft, follow up before it ends, extend it, or open the order. Copy a quote for another customer with one click.
+* Free: New: turn an accepted quote into a WooCommerce order without typing it again. Before that, nobody can pay it, no invoice is made, and customers do not see it among their orders.
+* Free: New: customers find the quotes you sent under "My Documents". The WooCommerce order list marks orders that are still a quote.
+* Free: Changed: a payment request is refused for an order that is still a quote.
+
+= 9.3.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: payment requests in euros carry a QR code that fills in account, amount and reference in banking apps (SEPA credit transfer).
+[//]: # fs_premium_only_end
+* Free: New: payment requests: one A4 page that asks for the open amount of an order, with your bank account, the due date and the payment reference. It is not an invoice, states no amount of tax and has its own numbers.
+* Free: New: a payment request links to the payment page of WooCommerce, but only when WooCommerce takes the payment. The e-mail repeats the bank details as text, so customers can copy them.
+* Free: New: each payment request shows its state: waiting for payment, overdue, paid or order changed. If your bank account or the due date changes, the old request can no longer be sent.
+* Free: New: payment requests can be created, and also e-mailed, on their own for new orders by bank transfer. This is off until you switch it on.
+* Free: New: customers find their payment requests under "My Documents", with a "Pay online" button while the order can be paid.
+
+= 9.2.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: a receipt lists the payments you recorded or a deposit plugin recorded, and shows the amount that is still open.
+[//]: # fs_premium_only_end
+* Free: New: "Payments" in the new menu, with receipts: one A4 page that confirms a payment, with the order total, refunds, the amount received and the payment reference. A receipt is not an invoice and has its own numbers.
+* Free: New: create a receipt in three steps: choose the paid order, check the PDF, then create it or send it by e-mail. If the order changes later, you make a new version and the old one is kept.
+* Free: New: receipts can be created, and also e-mailed, on their own when an order is paid. This is off until you switch it on.
+* Free: New: customers find the receipts you sent under "My Documents", and the order screen shows them in a box of its own.
+
+= 9.1.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: the document lists also contain credit notes, e-invoices with their sending state, summary invoices, corrected and advance invoices. You can search by document number.
+[//]: # fs_premium_only_end
+* Free: New: "Documents" in the new menu lists every invoice, receipt and packing slip you have created, for all orders together. Search by order or customer, choose a period, and download or open the order from there.
+* Free: Changed: the figure "Invoices this month" on the dashboard opens the list of these invoices.
+* Free: Fix: after an update, browsers load the new styles of the menu pages at once.
+
+= 9.0.0 =
+[//]: # fs_premium_only_begin
+* Premium: New: the dashboard also lists e-invoices that were refused, not sent or rejected, and counts payment methods you confirm yourself as unpaid until the payment is recorded.
+* Premium: New: the setup guide is in the new menu.
+[//]: # fs_premium_only_end
+* Free: New: "SemiAuto Invoicing" has its own menu in the WordPress sidebar, with a dashboard: unpaid orders, overdue invoices, problems with documents, and the latest documents.
+* Free: New: the "Unpaid" list shows the open amount, the due date and how many days an invoice is overdue. The menu shows the number of overdue invoices.
+* Free: Changed: the account, contact and pricing pages moved from the WooCommerce menu to the new menu. Old links still work. Your settings stay under WooCommerce > Settings > SemiAuto Invoicing.
+
 = 8.9.0 =
 [//]: # fs_premium_only_begin
 * Premium: New: E-invoice recovery, with its own "Recovery" tab. When an e-invoice is refused, not delivered or rejected, the plugin finds the cause, tries again where that is safe, and otherwise tells you the next step in the order. On in new shops; existing shops switch it on themselves.

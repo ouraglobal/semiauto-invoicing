@@ -1,0 +1,48 @@
+/**
+ * Customer link and answers of a quote, on the page of the quote and in the order.
+ *
+ * Loaded through OG_PSR_Quote_Online_Assets (wp_enqueue_style).
+ */
+
+.ogpsr-qo-trail {
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.ogpsr-qo-trail li {
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    overflow-wrap: anywhere;
+}
+
+.ogpsr-qo-trail span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ogpsr-qo-trail p {
+    margin: 6px 0 0;
+}
+
+.ogpsr-qo-trail details {
+    margin-top: 6px;
+}
+
+.ogpsr-qo-trail details p {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.ogpsr-qo-link {
+    display: flex;
+    gap: 8px;
+}
+
+.ogpsr-workspace .ogpsr-ws-field .ogpsr-qo-link input {
+    flex: 1;
+    min-width: 0;
+}

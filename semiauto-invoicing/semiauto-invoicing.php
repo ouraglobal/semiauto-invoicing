@@ -4,7 +4,7 @@
  * Plugin Name:       SemiAuto Invoicing – PDF Invoices, Receipts & E-Invoicing for WooCommerce
  * Plugin URI:        https://ouraglobal.ae/semiauto-invoicing/
  * Description:       WooCommerce PDF invoices, packing slips, credit notes & thermal POS receipts, plus Peppol, XRechnung, ZUGFeRD & Factur-X e-invoicing.
- * Version:           8.9.0
+ * Version:           9.9.1
  * Author:            ouraglobal
  * Contributors:      salmansh169
  * Author URI:        https://ouraglobal.ae/
@@ -15,7 +15,7 @@
  * Requires PHP:      8.0
  * Requires Plugins:  woocommerce
  * WC requires at least: 10.0.0
- * WC tested up to:   11.4.1
+ * WC tested up to:   11.4.2
  */
 if ( !defined( 'ABSPATH' ) ) {
     exit;
@@ -51,12 +51,9 @@ if ( function_exists( 'ogpsr_fs' ) ) {
                     'has_paid_plans'   => true,
                     'is_org_compliant' => true,
                     'menu'             => array(
-                        'slug'           => 'wc-settings',
+                        'slug'           => 'semiauto-invoicing',
                         'override_exact' => true,
                         'support'        => false,
-                        'parent'         => array(
-                            'slug' => 'woocommerce',
-                        ),
                     ),
                     'is_live'          => true,
                 ) );
@@ -67,7 +64,7 @@ if ( function_exists( 'ogpsr_fs' ) ) {
         ogpsr_fs();
         do_action( 'ogpsr_fs_loaded' );
         function ogpsr_fs_settings_url() {
-            return admin_url( 'admin.php?page=wc-settings&tab=pdf_smart_receipts' );
+            return admin_url( 'admin.php?page=semiauto-invoicing' );
         }
 
         function ogpsr_fs_pricing_url() {
@@ -92,7 +89,7 @@ if ( function_exists( 'ogpsr_fs' ) ) {
     } );
     // Define core constants
     if ( !defined( 'OG_PSR_VERSION' ) ) {
-        define( 'OG_PSR_VERSION', '8.9.0' );
+        define( 'OG_PSR_VERSION', '9.9.1' );
     }
     if ( !defined( 'OG_PSR_PATH' ) ) {
         define( 'OG_PSR_PATH', plugin_dir_path( __FILE__ ) );
@@ -172,4 +169,29 @@ if ( function_exists( 'ogpsr_fs' ) ) {
             );
         }
     } );
+    // --- 5. SIDEBAR MENU (WORKSPACE) ---
+    require_once OG_PSR_PATH . 'includes/workspace/class-workspace-loader.php';
+    OG_PSR_Workspace_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/class-sales-documents-loader.php';
+    OG_PSR_Sales_Documents_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/class-payment-requests-loader.php';
+    OG_PSR_Payment_Requests_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/class-quotes-loader.php';
+    OG_PSR_Quotes_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/quotes-online/class-quote-online-loader.php';
+    OG_PSR_Quote_Online_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/request-form/class-request-loader.php';
+    OG_PSR_Request_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/class-reminders-loader.php';
+    OG_PSR_Reminders_Loader::register();
+    if ( is_admin() ) {
+        require_once OG_PSR_PATH . 'includes/workspace/admin/sections/class-section-statements.php';
+        OG_PSR_Section_Statements::init();
+        require_once OG_PSR_PATH . 'includes/workspace/admin/class-workspace-showcase.php';
+        OG_PSR_Workspace_Showcase::init();
+    }
+    require_once OG_PSR_PATH . 'includes/workspace/class-parcel-documents-loader.php';
+    OG_PSR_Parcel_Documents_Loader::register();
+    require_once OG_PSR_PATH . 'includes/workspace/class-dashboard-widgets-loader.php';
+    OG_PSR_Dashboard_Widgets_Loader::register();
 }

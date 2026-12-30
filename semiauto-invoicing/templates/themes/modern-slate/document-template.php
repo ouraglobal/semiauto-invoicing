@@ -481,6 +481,9 @@ if ( $ogpsr_is_thermal ) {
     ?>
 	</div>
 
+	<!-- Cut line: where the paper roll is cut -->
+	<div class="ogpsr-thermal-cut-line"></div>
+
 <?php 
 } else {
     ?>

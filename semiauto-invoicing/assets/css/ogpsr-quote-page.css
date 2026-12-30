@@ -1,0 +1,240 @@
+/**
+ * Page on which a customer reads and answers a quote.
+ *
+ * Loaded on this page only, through OG_PSR_Quote_Page__premium_only (wp_enqueue_style).
+ */
+
+.ogpsr-qp {
+	margin: 0;
+	background: #f8fafc;
+	color: #0f172a;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 16px;
+	line-height: 1.6;
+}
+
+.ogpsr-qp *,
+.ogpsr-qp *::before {
+	box-sizing: border-box;
+}
+
+.ogpsr-qp__main {
+	max-width: 760px;
+	margin: 40px auto;
+	padding: 0 20px;
+	overflow-wrap: anywhere;
+}
+
+.ogpsr-qp__shop,
+.ogpsr-qp__foot,
+.ogpsr-qp small {
+	color: #475569;
+	font-size: 14px;
+}
+
+.ogpsr-qp__shop {
+	margin: 0;
+}
+
+.ogpsr-qp h1 {
+	margin: 0 0 20px;
+	font-size: 28px;
+	line-height: 1.3;
+}
+
+.ogpsr-qp h2 {
+	margin: 0 0 8px;
+	font-size: 18px;
+}
+
+.ogpsr-qp p {
+	margin: 0 0 16px;
+}
+
+.ogpsr-qp a:not(.ogpsr-qp__button) {
+	color: #0f56ca;
+}
+
+.ogpsr-qp__card,
+.ogpsr-qp__notice {
+	margin: 0 0 20px;
+	padding: 24px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	background: #ffffff;
+}
+
+.ogpsr-qp__notice {
+	padding: 14px 18px;
+	border-left: 4px solid #136cfc;
+}
+
+.ogpsr-qp__notice--ok {
+	border-left-color: #15803d;
+}
+
+.ogpsr-qp__notice--error {
+	border-left-color: #b32d2e;
+	color: #8a1f20;
+}
+
+.ogpsr-qp__facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 16px;
+	margin: 0 0 20px;
+}
+
+.ogpsr-qp__facts dt {
+	color: #475569;
+	font-size: 14px;
+}
+
+.ogpsr-qp__facts dd {
+	margin: 0;
+}
+
+.ogpsr-qp__items {
+	width: 100%;
+	margin: 0 0 20px;
+	border-collapse: collapse;
+	overflow-wrap: break-word;
+}
+
+.ogpsr-qp__items :is(th, td) {
+	padding: 10px 8px;
+	border-bottom: 1px solid #e2e8f0;
+	text-align: left;
+	vertical-align: top;
+}
+
+.ogpsr-qp__items :is(th, td):last-child {
+	text-align: right;
+}
+
+.ogpsr-qp__items tbody td:last-child {
+	white-space: nowrap;
+}
+
+.ogpsr-qp__items tfoot th {
+	font-weight: 400;
+	text-align: right;
+}
+
+.ogpsr-qp__items .ogpsr-qp__total :is(th, td) {
+	font-size: 18px;
+	font-weight: 700;
+}
+
+.ogpsr-qp small {
+	display: block;
+}
+
+.ogpsr-qp__field label {
+	display: block;
+	margin: 0 0 6px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.ogpsr-qp__field :is(input, textarea) {
+	width: 100%;
+	min-height: 44px;
+	padding: 8px 12px;
+	border: 1px solid #64748b;
+	border-radius: 8px;
+	background: #ffffff;
+	color: #0f172a;
+	font: inherit;
+}
+
+.ogpsr-qp__check {
+	position: relative;
+	padding-left: 32px;
+}
+
+.ogpsr-qp__check input {
+	position: absolute;
+	top: 3px;
+	left: 0;
+	width: 20px;
+	height: 20px;
+	margin: 0;
+}
+
+.ogpsr-qp h3 {
+	margin: 0 0 6px;
+	font-size: 16px;
+}
+
+.ogpsr-qp__terms {
+	max-height: 220px;
+	margin: 0 0 16px;
+	padding: 12px 16px;
+	overflow-y: auto;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	background: #f8fafc;
+	font-size: 15px;
+}
+
+.ogpsr-qp__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.ogpsr-qp__sum {
+	display: flex;
+	justify-content: space-between;
+	font-size: 18px;
+}
+
+.ogpsr-qp__button {
+	display: inline-block;
+	min-height: 48px;
+	padding: 11px 24px;
+	border: 1px solid #0f56ca;
+	border-radius: 8px;
+	background: #0f56ca;
+	color: #ffffff;
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.ogpsr-qp__button--second {
+	background: #ffffff;
+	color: #0f56ca;
+}
+
+.ogpsr-qp summary {
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.ogpsr-qp details form {
+	margin-top: 16px;
+}
+
+.ogpsr-qp :is(a, button, input, textarea, summary, div):focus-visible {
+	outline: 3px solid #136cfc;
+	outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+	.ogpsr-qp__main {
+		margin: 20px auto;
+		padding: 0 12px;
+	}
+
+	.ogpsr-qp__card {
+		padding: 16px;
+	}
+
+	.ogpsr-qp__button {
+		width: 100%;
+		text-align: center;
+	}
+}

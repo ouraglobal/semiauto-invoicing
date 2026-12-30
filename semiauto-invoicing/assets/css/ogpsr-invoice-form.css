@@ -1,0 +1,22 @@
+/* Form for a new invoice. Loaded after ogpsr-quotes.css, only on its tab. */
+
+.ogpsr-invoice .ogpsr-quote-paper {
+    min-height: 0;
+    margin-bottom: 14px;
+}
+
+/* Only the fields of the chosen way to pay. A browser without :has() shows all of them. */
+.ogpsr-invoice:has(#ogpsr-invoice-payment option:not([value="paid"]):checked) .ogpsr-invoice-paid,
+.ogpsr-invoice:has(#ogpsr-invoice-payment option[value="paid"]:checked) .ogpsr-invoice-open {
+    display: none;
+}
+
+.ogpsr-invoice-next {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+}
+
+.ogpsr-invoice-next li {
+    margin: 0;
+}

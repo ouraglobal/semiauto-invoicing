@@ -1,0 +1,63 @@
+/**
+ * Quote requests and settings of the request form.
+ *
+ * Loaded through OG_PSR_Request_Assets (wp_enqueue_style), after ogpsr-quotes.css.
+ */
+
+.ogpsr-rq-entries {
+    margin: 0;
+}
+
+.ogpsr-rq-entries dt {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.ogpsr-rq-entries dd {
+    margin: 2px 0 14px;
+    overflow-wrap: anywhere;
+}
+
+.ogpsr-workspace .ogpsr-rq-center {
+    margin: 0;
+    text-align: center;
+}
+
+.ogpsr-workspace .ogpsr-rq :is(.ogpsr-ws-field, .ogpsr-rq-row) :is(input:not([type="checkbox"]), select, textarea) {
+    width: 100%;
+    max-width: none;
+    min-height: 36px;
+    margin: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.ogpsr-rq .ogpsr-ws-field small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.ogpsr-rq-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 8px;
+    margin: 0 0 8px;
+}
+
+.ogpsr-rq .submit {
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.ogpsr-rq-preview {
+    padding: 16px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+}
+
+.ogpsr-rq-preview .ogpsr-rf__title {
+    margin-top: 0;
+}
